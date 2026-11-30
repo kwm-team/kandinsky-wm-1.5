@@ -99,7 +99,7 @@ Use `--dry-run` to list resolved inputs and outputs, and `--start` and `--limit`
 Run argument, manifest and media tests from the repository root.
 
 ```sh
-python -m unittest discover -s tests/base_av -v
+PYTHONPATH=src python -m unittest discover -s tests/base_av -v
 ```
 
-For a GPU comparison, generate from the same weight bundle and compare decoded outputs with the same inputs, seed, resolution and sampler settings. Check image conditioning and video continuation separately. [Reproducing outputs](../../docs/reproducibility.md)
+For a GPU comparison, generate from the same weight bundle and compare decoded outputs with the same inputs, seed, resolution and sampler settings. Check image conditioning and video continuation separately.

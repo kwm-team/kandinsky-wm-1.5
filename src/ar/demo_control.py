@@ -38,19 +38,74 @@ class DriveWindow:
     reset_after: bool
 
 
-class Drive:
-    """Advance in the startup camera's horizontal plane at the video frame rate."""
+@dataclass(frozen=True)
+class Vehicle:
+    x: float = 0.
+    y: float = 0.
+    yaw: float = 0.
+    speed: float = 0.
+    steer: float = 0.
 
-    def __init__(self, startup_pose, *, reset_frames=120, chunk_planes=4):
-        self.pose = np.array(startup_pose, dtype=np.float64, copy=True)
-        self.basis = self.pose[:3, :3].copy()
-        self.position = self.pose[:3, 3].copy()
-        self.heading = self.speed = 0.0
-        self.frame = 0
+
+def bicycle_tick(state, keys, speed_limit):
+    """Integrate one 120 Hz keyboard-control tick."""
+    dt = 1 / 120
+    wheelbase = 2.7
+    lateral_limit = 30.
+    turn = int("left" in keys) - int("right" in keys)
+    steer_limit = min(.5, math.atan(lateral_limit * wheelbase / max(state.speed**2, 1e-12)))
+    rate = .7 if turn else .9
+    steer = state.steer + float(np.clip(turn * steer_limit - state.steer, -rate * dt, rate * dt))
+    if "brake" in keys or state.speed > speed_limit:
+        acceleration = -6.
+    else:
+        acceleration = 2.5 if "forward" in keys else -.25
+    curvature = math.tan(steer) / wheelbase
+    cap = min(max(speed_limit, state.speed - 6 * dt), math.sqrt(lateral_limit / max(abs(curvature), 1e-12)))
+    speed = float(np.clip(state.speed + acceleration * dt, 0, cap))
+    moving = min(dt, max(0., (speed - state.speed) / acceleration))
+    distance = state.speed * moving + .5 * acceleration * moving**2 + speed * (dt - moving)
+    yaw_change = distance * math.tan((state.steer + steer) / 2) / wheelbase
+    travel = distance * float(np.sinc(yaw_change / math.tau))
+    heading = state.yaw + yaw_change / 2
+    return Vehicle(state.x + travel * math.cos(heading), state.y + travel * math.sin(heading),
+                   math.remainder(state.yaw + yaw_change, math.tau), speed, steer)
+
+
+class Drive:
+    """Generate camera anchors from the free-driving keyboard profile."""
+
+    def __init__(self, startup_pose, *, reset_frames=120, chunk_planes=4, world_up=None,
+                 translation_scale=1., rotation_scale=1.):
+        self.pose = np.asarray(startup_pose, dtype=np.float64).copy()
+        up = -self.pose[:3, 1].copy() if world_up is None else np.array(world_up, dtype=float)
+        if not np.isfinite(up).all() or np.linalg.norm(up) < 1e-8:
+            raise ValueError("World up must be a finite nonzero vector")
+        up /= np.linalg.norm(up)
+        forward = self.pose[:3, 2] - up * (up @ self.pose[:3, 2])
+        if np.linalg.norm(forward) < 1e-6:
+            raise ValueError("The camera must face along the driving plane")
+        forward /= np.linalg.norm(forward)
+        self.basis = np.column_stack((forward, np.cross(up, forward), up))
+        self.translation_scale = translation_scale
+        self.rotation_scale = rotation_scale
+        self.origin = self.pose[:3, 3].copy()
         self.reset_frames = reset_frames
         self.chunk_planes = chunk_planes
+        self.reset()
 
-    def next_window(self, keys, frame_limit=None):
+    @property
+    def speed_kmh(self):
+        return 3.6 * self.state.speed
+
+    def reset(self):
+        self.state = Vehicle()
+        self.frame = 0
+        self.position = self.origin.copy()
+        self.virtual_position = np.zeros(2)
+        self.virtual_yaw = 0.
+
+    def next_window(self, keys, frame_limit=None, *, max_speed_kmh=30.):
         visible = min(
             self.chunk_planes * 4,
             self.reset_frames - self.frame % self.reset_frames,
@@ -58,27 +113,36 @@ class Drive:
         )
         if visible < 4 or visible % 4:
             raise ValueError("The next AR window must contain whole latent planes")
-
-        speed, heading, position = self.speed, self.heading, self.position.copy()
-        steering = int("right" in keys) - int("left" in keys)
-        acceleration = -7.0 if "brake" in keys else 3.2 if "forward" in keys else -1.8
+        state = self.state
+        position = self.virtual_position.copy()
+        yaw = self.virtual_yaw
         poses = []
         for index in range(1, self.chunk_planes * 4 + 1):
-            speed = max(0.0, min(10.0, speed + acceleration / 24))
-            heading += steering * 0.65 * min(1.0, speed / 4) / 24
-            c, s = math.cos(heading), math.sin(heading)
-            rotation = self.basis @ ((c, 0, s), (0, 1, 0), (-s, 0, c))
-            position += rotation[:, 2] * (speed / 24)
+            previous = state
+            for _ in range(5):
+                state = bicycle_tick(state, keys, max_speed_kmh / 3.6)
+            turn = math.remainder(state.yaw - previous.yaw, math.tau)
+            distance = math.hypot(state.x - previous.x, state.y - previous.y) / np.sinc(turn / math.tau)
+            virtual_turn = turn * self.rotation_scale
+            middle = yaw + virtual_turn / 2
+            arc = self.translation_scale * distance * np.sinc(virtual_turn / math.tau)
+            position += arc * np.array((math.cos(middle), math.sin(middle)))
+            yaw += virtual_turn
             if index == visible:
-                self.speed, self.heading, self.position = speed, heading, position.copy()
+                self.state = state
+                self.virtual_position = position.copy()
+                self.virtual_yaw = yaw
+                self.position = self.origin + self.basis[:, :2] @ position
             if index % 4 == 0:
+                cosine, sine = math.cos(yaw), math.sin(yaw)
+                rotation = np.array(((cosine, -sine, 0), (sine, cosine, 0), (0, 0, 1)))
                 pose = self.pose.copy()
-                pose[:3, :3], pose[:3, 3] = rotation, position
+                if yaw:
+                    pose[:3, :3] = self.basis @ rotation @ self.basis.T @ self.pose[:3, :3]
+                pose[:3, 3] = self.origin + self.basis[:, :2] @ position
                 poses.append(pose)
         self.frame += visible
-        return DriveWindow(
-            np.stack(poses), visible // 4, self.frame % self.reset_frames == 0
-        )
+        return DriveWindow(np.stack(poses), visible // 4, self.frame % self.reset_frames == 0)
 
 
 def resize_intrinsics(intrinsics, source_size, target_size):

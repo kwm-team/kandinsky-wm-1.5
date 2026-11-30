@@ -1,15 +1,11 @@
-[build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "kandinsky-wm-av"
+name = "kandinsky-wm-1-5"
 version = "0.2.0"
 description = "Native inference for Kandinsky WM 1.5 autonomous-driving models"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 license = "MIT AND Apache-2.0"
-license-files = ["LICENSE", "LICENSE-APACHE"]
+license-files = ["LICENSE"]
 
 [project.optional-dependencies]
 hub = ["huggingface-hub>=0.27"]
@@ -44,14 +40,12 @@ ucpe-ar = [
     "transformers==4.49.0",
 ]
 
-[project.scripts]
-kwm-av = "kwm_av.cli:main"
-
 [dependency-groups]
 flash-build = ["ninja", "packaging", "psutil", "setuptools>=77,<81", "wheel"]
 test = ["av", "numpy==1.26.4", "pillow", "pytest", "ruff==0.9.10", "safetensors", "scipy", "torch==2.7.0"]
 
 [tool.uv]
+package = false
 default-groups = []
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 conflicts = [
@@ -78,7 +72,5 @@ name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["kwm_av*", "base_av*", "ucpe*", "ar*", "f2lf*"]
-namespaces = false
+[tool.pytest.ini_options]
+pythonpath = ["src"]

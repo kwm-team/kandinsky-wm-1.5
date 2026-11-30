@@ -19,7 +19,52 @@ Qwen caption encoding uses FlashAttention 2. Install the Hopper extension to use
 
 ## Drive with the keyboard
 
-The browser demo uses this AR bundle with keyboard-generated camera poses. The one-node TP7 profile streams a 768×432 crop at 24 fps after warm-up on eight H100s, including a dedicated TurboVAE GPU. [Keyboard demo and timings](../../docs/ar-demo.md)
+The English AR interface has keyboard controls, pause, restart, a speed limit,
+and fullscreen. Driving uses the AIJ free-driving bicycle model at 120 Hz,
+sampled at 24 fps. The browser demo uses both AR transformers in the
+`--realtime` profile: the base model handles steps 1–7 and the GAN-tuned model
+handles step 8.
+
+On the GPU host, complete [Install](#install). From the checkout, download the
+pinned AR bundle. If the weights require access, sign in with `hf auth login`.
+
+```bash
+python scripts/weights.py fetch --repo-id kandinskylab/Kandinsky-WM-1.5-AV \
+  --revision 4d0011bb8650201985e51d39b2a1d75240ab37b5 \
+  --model ar --output weights
+```
+
+The realtime profile uses eight H100s on one host, with seven-way tensor
+parallelism on GPUs 0–6 and TurboVAE on GPU 7. It defaults to a calibrated
+768×432 center crop and warms up the CUDA graphs before enabling the controls.
+For custom camera tracks whose world vertical is known, pass it explicitly,
+for example `--world-up 0 0 1` for a Z-up track.
+
+```bash
+unset TORCH_COMPILE_DISABLE TORCHDYNAMO_DISABLE
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 OMP_NUM_THREADS=1 \
+  torchrun --standalone --nproc-per-node=8 scripts/demo_ar.py --realtime \
+  --weights weights/ar --image examples/reference.jpg \
+  --calibration examples/rollout.json --prompt-file examples/prompt.txt
+```
+
+The server binds to loopback. For a remote GPU host, open a tunnel on the
+machine running your browser.
+
+```bash
+ssh -N -L 7860:127.0.0.1:7860 user@gpu-host
+```
+
+Open `http://127.0.0.1:7860`. Press **Space** to start or pause, **W** to
+accelerate, **S** to brake, **A/D** to steer, and **R** to return to the
+starting image. The controls become available when warm-up completes.
+The distributed demo allows up to 120 minutes between commands by default.
+Set `--idle-timeout-minutes` to change that limit.
+
+The eight-H100 profile delivered 24.00 fps over SSH in a steering test at
+768×432 after warm-up, with the final-step GAN enabled. To measure JPEG-ready
+generation throughput on your setup, append `--benchmark-chunks 24 --warmup-chunks 12`.
+To exercise the browser with a bounded run, append `--frames 384` instead.
 
 ## Run a trajectory
 
@@ -40,7 +85,7 @@ The default attention backend is FlashAttention 3 on Hopper. Use `--backend flas
 
 The reference comparison used eager execution (`TORCH_COMPILE_DISABLE=1`) and deterministic cuDNN kernels for the VAE (`--deterministic`). For distributed token sharding across two local GPUs, launch the same script with `torchrun --standalone --nproc-per-node=2 scripts/infer_ar.py` and pass the arguments above.
 
-The default command loads `transformer.safetensors` for all eight denoiser evaluations in each chunk. With `--final-gan`, the same transformer handles evaluations one through seven and `final_transformer.safetensors` handles evaluation eight. The primary transformer commits the causal history in either mode. [Pinned weights and component files](../../docs/weights.md#ar-transformers)
+The default command loads `transformer.safetensors` for all eight denoiser evaluations in each chunk. With `--final-gan`, the same transformer handles evaluations one through seven and `final_transformer.safetensors` handles evaluation eight. The primary transformer commits the causal history in either mode.
 
 ### Camera coordinates
 

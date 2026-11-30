@@ -12,7 +12,7 @@ Each clip uses the same conditioning image, seed and model. The four prompt sche
 
 ## Reproduce the clips
 
-Install the Base AV environment and download the Base AV bundle. Run from the repository root. [Environment setup](../../../src/base_av/README.md#environment) · [Weight bundle](../../../docs/weights.md)
+Install the Base AV environment and download the Base AV bundle. Run from the repository root. [Environment setup](../../../src/base_av/README.md#environment)
 
 ```bash
 python scripts/infer_base_av.py --mode i2v --model-dir weights/base-av \
@@ -26,4 +26,4 @@ The recipe generates native 768×512 MP4s at 24 fps. The Euler schedule uses 50 
 
 Separate single-GPU H100 runs with this command reproduced all four source MP4s byte for byte.
 
-The gallery uses the regenerated renders. Each 480×320 WebP loop displays all 120 frames in about five seconds and opens its super-resolved MP4. [Super-resolution and WebP encoding](../../../docs/gallery.md#video-super-resolution)
+The gallery uses the regenerated renders. Each 480×320 WebP loop displays all 120 frames in about five seconds and opens its super-resolved MP4.

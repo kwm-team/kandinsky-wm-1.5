@@ -75,7 +75,7 @@ Use the same image, prompt and seed with `examples/straight.json` and
 
 ## Verification
 
-Run the CPU tests with `python -m unittest discover -s tests/ucpe -v`.
+Run the CPU tests with `PYTHONPATH=src python -m unittest discover -s tests/ucpe -v`.
 Add `--deterministic` to the CLI to use eager execution and deterministic
 cuDNN for reference comparisons. With these settings on an H100, the
 packaged pipeline reproduced the native sampler's VAE input latents and

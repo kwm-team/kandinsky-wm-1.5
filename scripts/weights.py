@@ -6,7 +6,9 @@ import re
 import sys
 from pathlib import Path
 
-from .weights import MANIFEST, MODELS, inspect_bundle, read_manifest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from weight_bundles import MANIFEST, MODELS, inspect_bundle, read_manifest  # noqa: E402
 
 
 def fetch(repo_id: str, revision: str, output: Path, *, model: str | None = None) -> None:
@@ -17,7 +19,7 @@ def fetch(repo_id: str, revision: str, output: Path, *, model: str | None = None
     try:
         from huggingface_hub import snapshot_download
     except ImportError as exc:
-        raise ValueError("Install the Hub extra with pip install -e '.[hub]'") from exc
+        raise ValueError("Install the Hub extra with uv sync --extra hub") from exc
     options = {"repo_id": repo_id, "revision": revision, "local_dir": output}
     prefix = f"{model}/" if model is not None else ""
     target = output / model if model is not None else output
@@ -57,6 +59,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             fetch(args.repo_id, args.revision, args.output, model=args.model)
     except (OSError, ValueError) as exc:
-        print(f"kwm-av: {exc}", file=sys.stderr)
+        print(f"{parser.prog}: {exc}", file=sys.stderr)
         return 2
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

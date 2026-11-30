@@ -1,4 +1,6 @@
 import io
+from types import SimpleNamespace
+from urllib.request import urlopen
 
 import numpy as np
 import pytest
@@ -6,8 +8,9 @@ import torch
 from PIL import Image
 
 import ar.parallel as parallel
-from ar.demo import parse_args
+from ar.demo import dit_worker, parse_args
 from ar.demo_control import Drive, Layout, center_crop, local_device_index, read_rgb, resize_intrinsics, write_rgb
+from ar.demo_web import Browser
 from ar.model import SolverSettings
 from ar.parallel import local_caption_routing
 from ar.runtime import active_camera_levels
@@ -103,6 +106,61 @@ def test_drive_stationary_and_right_turn_preserve_opencv_camera_pose():
     for pose in turn.poses:
         np.testing.assert_allclose(pose[:3, :3] @ pose[:3, :3].T, np.eye(3), atol=1e-9)
         assert np.linalg.det(pose[:3, :3]) == pytest.approx(1)
+
+
+def test_realtime_profile_selects_dedicated_decoder_and_final_gan():
+    args = parse_args(["--realtime", "--weights", "ar", "--image", "frame.jpg",
+                       "--prompt", "Drive", "--calibration", "drive.json"])
+    assert (args.dit_parallel, args.dit_ranks, args.vae_rank) == ("tp", 7, 7)
+    assert args.crop == (768, 432)
+    assert args.final_gan and args.dit_graphs and args.compile_dit
+    assert args.prime_chunks > 0
+    assert args.idle_timeout_minutes == 120
+
+
+def test_dit_worker_waits_for_browser_commands_on_the_cpu_group(monkeypatch):
+    control_group = object()
+    commands = iter(((4, 1), (-1, 0), (0, 0)))
+    events = []
+
+    def broadcast(message, src, *, group):
+        assert message.device.type == "cpu" and src == 0
+        assert group is control_group
+        message.zero_()
+        message[-2:] = torch.tensor(next(commands))
+
+    def generate(poses, intrinsics, accepted, *, reset_after):
+        assert poses.device.type == "cpu" and poses.shape == (4, 4, 4)
+        events.append((accepted, reset_after))
+
+    monkeypatch.setattr(torch.distributed, "broadcast", broadcast)
+    runtime = SimpleNamespace(generate=generate, reset=lambda: events.append("reset"))
+    config = SimpleNamespace(solver=SimpleNamespace(chunk_planes=4))
+    dit_worker(runtime, config, None, Layout((0, 1), 2, 2), 1, control_group)
+    assert events == [(4, True), "reset"]
+
+
+def test_browser_restart_invalidates_queued_frames_and_clears_speed():
+    with Browser("127.0.0.1", 0, width=768, height=432, final_gan=True) as browser:
+        browser.publish(b"opening frame")
+        with urlopen(f"http://127.0.0.1:{browser.server.server_port}/frame.jpg", timeout=2) as preview:
+            assert preview.headers["Content-Type"] == "image/jpeg"
+            assert preview.read() == b"opening frame"
+        browser.update(["forward"], True)
+        assert browser.status()["warming"] and not browser.status()["running"]
+        browser.ready()
+        browser.update(["forward"], True, speed_limit=40)
+        assert browser.next_input().speed_limit == 40
+        browser.set_speed(12.)
+        epoch = browser.epoch
+        browser.update([], False, reset=True)
+        assert browser.next_input().reset
+        browser.new_drive(b"opening frame")
+        assert not browser.publish(b"old generation", epoch=epoch)
+        assert browser.frame == b"opening frame"
+        status = browser.status()
+        assert status["final_gan"] and status["speed"] == 0
+        assert not status["running"] and not status["resetting"]
 
 
 def test_window_at_reset_commits_only_accepted_motion():
