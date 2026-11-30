@@ -19,7 +19,7 @@ jobs:
       - run: uv run --no-sync ruff check --select E9,F63,F7,F82 src scripts tests examples
       - run: uv run --no-sync python -m compileall -q src scripts examples
       - run: uv run --no-sync python -m pytest -q --import-mode=importlib tests
-      - run: uv run --no-sync kwm-av --help
+      - run: uv run --no-sync python scripts/weights.py --help
       - run: |
           for model in base_av ucpe ar f2lf; do
             uv run --no-sync python "scripts/infer_$model.py" --help

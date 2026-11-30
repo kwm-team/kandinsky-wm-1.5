@@ -2,7 +2,7 @@
 
 The three five-second clips share a start image, an end image, camera calibration, captions and seed. The straight path is the reference. The two arcs move the midpoint 3.5 m left or right while keeping both endpoints fixed. [First frame](first.png) · [Last frame](last.png) · [Reference latents](reference-latents.safetensors) · [Metric camera geometry](camera.json) · [Prompt](prompt.txt) · [Scene caption](scene.txt)
 
-Install the F2LF environment and download the F2LF bundle. Run from the repository root. [F2LF setup](../../../src/f2lf/README.md) · [Weight bundles](../../../docs/weights.md)
+Install the F2LF environment and download the F2LF bundle. Run from the repository root. [F2LF setup](../../../src/f2lf/README.md)
 
 ```bash
 INPUT=examples/f2lf/directions

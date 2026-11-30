@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from kwm_av.cli import fetch
-from kwm_av.weights import inspect_bundle, read_manifest
+from scripts.weights import fetch
+from weight_bundles import inspect_bundle, read_manifest
 
 
 class BundleTests(unittest.TestCase):

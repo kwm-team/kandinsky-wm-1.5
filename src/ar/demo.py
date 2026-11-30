@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from dataclasses import replace
+from datetime import timedelta
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,10 @@ def parse_args(argv=None):
     spatial = parser.add_mutually_exclusive_group()
     spatial.add_argument("--size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="Resize the startup image and calibration")
     spatial.add_argument("--crop", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="Center-crop the startup image and shift its camera intrinsics")
+    parser.add_argument("--realtime", action="store_true", help="Eight local H100s, TP7, dedicated TurboVAE and final-step GAN")
+    parser.add_argument("--world-up", type=float, nargs=3, metavar=("X", "Y", "Z"),
+                        help="World vertical for leveled driving; defaults to the startup camera's up direction")
+    parser.add_argument("--prime-chunks", type=int, help="Warm up live generation before enabling controls")
     parser.add_argument("--reset-frames", type=int, help="Override the AR history reset interval in output frames")
     prompt = parser.add_mutually_exclusive_group(required=True)
     prompt.add_argument("--prompt")
@@ -43,11 +48,27 @@ def parse_args(argv=None):
     parser.add_argument("--sr-scale", type=int, choices=(2, 4), default=2)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=7860)
+    parser.add_argument("--idle-timeout-minutes", type=int, default=120,
+                        help="Maximum wait for the next distributed demo command")
     parser.add_argument("--frames", type=int, help="Stop a live session after this many generated frames")
     parser.add_argument("--jpeg-quality", type=int, default=82)
     parser.add_argument("--benchmark-chunks", type=int, help="Measure this many chunks without display pacing")
     parser.add_argument("--warmup-chunks", type=int, default=3)
     args = parser.parse_args(argv)
+    if args.realtime:
+        if args.backend != "flash3" or args.vae_device not in (None, 7) or args.sr_config is not None:
+            parser.error("--realtime requires FlashAttention 3, TurboVAE on GPU 7 and live SR off")
+        args.dit_parallel = "tp"
+        args.dit_ranks, args.vae_rank = 7, 7
+        args.dit_graphs = args.compile_dit = args.final_gan = True
+        if args.crop is None and args.size is None:
+            args.crop = (768, 432)
+    if args.prime_chunks is None:
+        args.prime_chunks = 12 if args.realtime and args.benchmark_chunks is None else 0
+    if args.prime_chunks < 0 or (args.prime_chunks and args.benchmark_chunks is not None):
+        parser.error("--prime-chunks requires a nonnegative live warm-up count")
+    if args.idle_timeout_minutes < 1:
+        parser.error("--idle-timeout-minutes must be positive")
     if (args.sr_config is None) != (args.sr_python is None):
         parser.error("--sr-config and --sr-python must be supplied together")
     if args.sr_rank is not None and args.sr_config is None:
@@ -199,23 +220,24 @@ def load_dit(args, config, startup, trajectory, text, device, dit_group):
     )
 
 
-def dit_worker(runtime, config, intrinsics, layout, rank, device, dit_group):
+def dit_worker(runtime, config, intrinsics, layout, rank, control_group):
     import torch
     import torch.distributed as dist
 
     planes = config.solver.chunk_planes
-    host_message = torch.empty(planes * 16 + 2, dtype=torch.float64)
-    message = host_message.to(device)
+    message = torch.empty(planes * 16 + 2, dtype=torch.float64)
     leader = layout.dit[0]
     while True:
         if rank == leader:
-            dist.recv(host_message, src=layout.vae)
-            message.copy_(host_message)
-        if len(layout.dit) > 1:
-            dist.broadcast(message, src=leader, group=dit_group)
+            dist.recv(message, src=layout.vae)
+        if control_group is not None:
+            dist.broadcast(message, src=leader, group=control_group)
         accepted, reset = map(int, message[-2:].tolist())
         if not accepted:
             return
+        if accepted < 0:
+            runtime.reset()
+            continue
         generated = runtime.generate(message[:-2].view(planes, 4, 4), intrinsics, accepted, reset_after=bool(reset))
         if rank == leader:
             dist.send(generated.cpu().contiguous(), dst=layout.vae)
@@ -253,7 +275,7 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
     import torch.distributed as dist
 
     from .codec import OverlapDecoder
-    from .demo_web import Browser, encode_jpeg
+    from .demo_web import Browser, Input, encode_jpeg
 
     benchmark = args.benchmark_chunks is not None
     chunks = args.benchmark_chunks + args.warmup_chunks if benchmark else None
@@ -280,6 +302,17 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
         dist.recv(result, src=layout.dit[0])
         return result
 
+    def rewind():
+        nonlocal decoder
+        if runtime is not None:
+            runtime.reset()
+        else:
+            command = torch.zeros(planes * 16 + 2, dtype=torch.float64)
+            command[-2] = -1
+            dist.send(command, dst=layout.dit[0])
+        drive.reset()
+        decoder = OverlapDecoder(codec, startup if runtime is not None else startup.cpu())
+
     def finish(record):
         index, start, inference_time, result = record
         row = result.result() if hasattr(result, "result") else result
@@ -292,19 +325,45 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
         trajectory.camera_to_world[0],
         reset_frames=config.stream.reset_frames,
         chunk_planes=planes,
+        world_up=args.world_up,
+        translation_scale=1.2 if args.realtime else 1.,
+        rotation_scale=1.44 if args.realtime else 1.,
     )
     samples, pending = [], None
     try:
-        browser_context = nullcontext(None) if benchmark else Browser(args.host, args.port)
+        browser_context = nullcontext(None) if benchmark else Browser(
+            args.host, args.port, width=image.width, height=image.height, final_gan=args.final_gan
+        )
         with browser_context as browser, ThreadPoolExecutor(max_workers=1) as worker:
             if browser is not None:
-                browser.publish(encode_jpeg(np.asarray(image), args.jpeg_quality))
+                opening_frame = encode_jpeg(np.asarray(image), args.jpeg_quality)
+                browser.publish(opening_frame)
                 print(f"Open http://{args.host}:{browser.server.server_port} on the VAE node", flush=True)
+                if args.prime_chunks:
+                    browser.set_warmup(0, args.prime_chunks)
+                    for index in range(args.prime_chunks):
+                        window = drive.next_window({"brake"})
+                        generated = generate(window)
+                        if index < 2:
+                            decoder.decode(generated, window.accepted_planes)
+                        browser.set_warmup(index + 1, args.prime_chunks)
+                        print(f"Live warm-up {index + 1}/{args.prime_chunks}", flush=True)
+                    rewind()
+                browser.ready()
             index = 0
             try:
                 while (chunks is None or index < chunks) and (args.frames is None or drive.frame < args.frames):
-                    keys = {"forward"} if benchmark else browser.next_keys()
-                    window = drive.next_window(keys, frame_limit=args.frames)
+                    controls = Input(frozenset({"forward"})) if benchmark else browser.next_input()
+                    if controls.reset:
+                        if pending is not None:
+                            finish(pending)
+                            pending = None
+                        rewind()
+                        browser.new_drive(opening_frame)
+                        continue
+                    window = drive.next_window(controls.keys, frame_limit=args.frames, max_speed_kmh=controls.speed_limit)
+                    if browser is not None:
+                        browser.set_speed(drive.speed_kmh)
                     start = time.monotonic()
                     generated = generate(window)
                     inference_time = time.monotonic() - start
@@ -357,6 +416,8 @@ def main(argv=None):
     args = parse_args(argv)
     world = int(os.environ.get("WORLD_SIZE", "1"))
     rank = int(os.environ.get("RANK", "0"))
+    if args.realtime and (world != 8 or int(os.environ.get("LOCAL_WORLD_SIZE", "1")) != 8):
+        raise ValueError("--realtime requires eight local ranks; use torchrun --standalone --nproc-per-node=8")
     layout = Layout.resolve(world, dit_ranks=args.dit_ranks, vae_rank=args.vae_rank, sr_rank=args.sr_rank)
     if args.compile_dit:
         if rank in layout.dit:
@@ -402,14 +463,20 @@ def main(argv=None):
         raise ValueError("Image dimensions must be multiples of 16")
 
     torch.cuda.set_device(device)
+    control_timeout = timedelta(minutes=args.idle_timeout_minutes)
     if world > 1:
         # The small role-to-role transfers use TCP. NCCL only serves model
         # collectives within the actively sharded DiT ranks.
-        dist.init_process_group("gloo")
+        dist.init_process_group("gloo", timeout=control_timeout)
     try:
         dit_backend = "nccl" if len(layout.dit) > 1 else "gloo"
         dit_group = dist.new_group(list(layout.dit), backend=dit_backend) if world > 1 else None
-        sr_group = dist.new_group([layout.vae, layout.sr], backend="gloo") if layout.sr != layout.vae else None
+        # Ranks can wait here for a browser command while the driver is paused.
+        # Keep that wait out of the NCCL model group.
+        control_group = (dist.new_group(list(layout.dit), backend="gloo", timeout=control_timeout)
+                         if len(layout.dit) > 1 else None)
+        sr_group = (dist.new_group([layout.vae, layout.sr], backend="gloo", timeout=control_timeout)
+                    if layout.sr != layout.vae else None)
         with torch.inference_mode():
             startup, text, codec = prepare_inputs(args, image, layout, rank, device, world > 1)
             intrinsics = torch.from_numpy(trajectory.intrinsics[0]).to(device).expand(config.solver.chunk_planes, -1, -1)
@@ -422,7 +489,7 @@ def main(argv=None):
             elif rank in layout.dit:
                 try:
                     with torch.autocast("cuda", dtype=torch.bfloat16):
-                        dit_worker(runtime, config, intrinsics, layout, rank, device, dit_group)
+                        dit_worker(runtime, config, intrinsics, layout, rank, control_group)
                 finally:
                     runtime.close()
             elif rank == layout.sr:

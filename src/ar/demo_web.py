@@ -1,68 +1,39 @@
 """Single-operator keyboard input and paced MJPEG streaming."""
 
+from dataclasses import dataclass
 import io
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from queue import Empty, Full, Queue
 from threading import Condition, Thread
 import time
 
 
-_PAGE = b"""<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Kandinsky WM AR</title>
-<style>
-body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#141414;color:#eee;
-font:16px system-ui,sans-serif}main{width:min(100%,1180px);text-align:center}
-img{display:block;width:100%;max-height:86dvh;object-fit:contain;aspect-ratio:3/2}
-p{margin:.8rem .5rem}kbd{font:inherit;color:#fff;font-weight:bold}
-</style>
-<main><img src="/stream" alt="World model driving stream">
-<p><kbd>Space</kbd> start or pause &middot; <kbd>W</kbd> accelerate &middot;
-<kbd>S</kbd> brake &middot; <kbd>A</kbd> <kbd>D</kbd> steer</p>
-<p id="status" aria-live="polite">Paused</p></main>
-<script>
-const map = {KeyW:"forward", ArrowUp:"forward", KeyS:"brake", ArrowDown:"brake",
- KeyA:"left", ArrowLeft:"left", KeyD:"right", ArrowRight:"right"};
-const keys = new Set();
-let running = false, sending = false, dirty = false;
-const statusLabel = document.getElementById("status");
-async function send() {
- if (sending) { dirty = true; return; }
- sending = true;
- try {
-  const res = await fetch("/keys", {method:"POST", headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({running,keys:[...keys].map(k=>map[k])})});
-  if (!res.ok) throw Error();
-  statusLabel.textContent = running ? "Driving" : "Paused";
- } catch (_) { statusLabel.textContent="Connection lost"; }
- finally {
-  sending = false;
-  if (dirty) { dirty = false; send(); }
- }
-}
-addEventListener("keydown", e => {
- if (e.code === "Space") {
-  e.preventDefault(); if (!e.repeat) { running = !running; send(); } return;
- }
- if (map[e.code]) { e.preventDefault(); keys.add(e.code); if (running) send(); }
-});
-addEventListener("keyup", e => { if (keys.delete(e.code) && running) send(); });
-addEventListener("blur", () => {
- keys.clear();
- if (running) { running = false; send(); }
-});
-setInterval(() => { if (running) send(); }, 120);
-</script></html>"""
+_PAGE = Path(__file__).with_name("demo.html")
 _KEYS = frozenset(("forward", "brake", "left", "right"))
 
 
+@dataclass(frozen=True)
+class Input:
+    keys: frozenset[str] = frozenset()
+    speed_limit: float = 30.
+    reset: bool = False
+
+
 class Browser:
-    def __init__(self, host, port):
+    def __init__(self, host, port, *, width, height, final_gan):
         self.condition = Condition()
         self.running = False
         self.received = 0.0
-        self.keys = frozenset()
+        self.input = Input()
+        self.reset_requested = False
+        self.epoch = 0
+        self.warming = True
+        self.warmup = None
+        self.speed = 0.
+        self.resolution = [width, height]
+        self.final_gan = final_gan
         self.number = 0
         self.frame = None
         self.closed = False
@@ -89,7 +60,11 @@ class Browser:
                     keys, running = data["keys"], data["running"]
                     if not isinstance(keys, list) or type(running) is not bool:
                         raise ValueError()
-                    browser.update(keys, running)
+                    reset = data.get("reset", False)
+                    limit = data.get("speed_limit", 30)
+                    if type(reset) is not bool or type(limit) not in (int, float) or not 20 <= limit <= 200:
+                        raise ValueError()
+                    browser.update(keys, running, speed_limit=limit, reset=reset)
                 except (ValueError, KeyError, TypeError, TimeoutError):
                     self.send_error(400)
                     return
@@ -100,8 +75,33 @@ class Browser:
                 if self.path == "/":
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Cache-Control", "no-store")
                     self.end_headers()
-                    self.wfile.write(_PAGE)
+                    self.wfile.write(_PAGE.read_bytes())
+                elif self.path == "/status":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    try:
+                        self.wfile.write(json.dumps(browser.status()).encode())
+                    except ConnectionError:
+                        pass
+                elif self.path.partition("?")[0] == "/frame.jpg":
+                    with browser.condition:
+                        jpeg = browser.frame
+                    if jpeg is None:
+                        self.send_error(503)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", str(len(jpeg)))
+                    self.end_headers()
+                    try:
+                        self.wfile.write(jpeg)
+                    except ConnectionError:
+                        pass
                 elif self.path == "/stream":
                     self.stream_frames()
                 else:
@@ -118,7 +118,7 @@ class Browser:
                     while True:
                         with browser.condition:
                             browser.condition.wait_for(
-                                lambda: browser.closed or seen != browser.number
+                                lambda: browser.closed or (browser.frame is not None and seen != browser.number)
                             )
                             if browser.closed and seen == browser.number:
                                 return
@@ -149,33 +149,64 @@ class Browser:
         self.thread.join()
         self.player.join()
 
-    def update(self, keys, running):
+    def update(self, keys, running, *, speed_limit=30., reset=False):
         keys = frozenset(keys)
         if not keys <= _KEYS:
             raise ValueError("Unknown keyboard action")
         with self.condition:
-            self.keys = keys
-            self.running = running
+            self.input = Input(keys, speed_limit)
+            self.reset_requested |= reset
+            self.running = running and not self.reset_requested and not self.warming
             self.received = time.monotonic()
             self.condition.notify_all()
 
-    def next_keys(self):
+    def status(self):
+        with self.condition:
+            playing = self.running and time.monotonic() - self.received < .75
+            return dict(warming=self.warming, warmup=self.warmup, running=playing,
+                        resetting=self.reset_requested, speed=self.speed, frame=self.number,
+                        resolution=self.resolution, final_gan=self.final_gan)
+
+    def set_warmup(self, done, total):
+        with self.condition:
+            self.warmup = [done, total]
+
+    def ready(self):
+        with self.condition:
+            self.warming = False
+
+    def next_input(self):
         with self.condition:
             self.condition.wait_for(
-                lambda: self.running and time.monotonic() - self.received < 0.5
+                lambda: self.reset_requested or (self.running and time.monotonic() - self.received < .75)
             )
-            return self.keys
+            return Input(self.input.keys, self.input.speed_limit, self.reset_requested)
 
-    def publish(self, frame):
+    def publish(self, frame, *, epoch=None):
         with self.condition:
+            if epoch is not None and self.epoch != epoch:
+                return False
             self.number += 1
             self.frame = frame
             self.condition.notify_all()
+            return True
+
+    def new_drive(self, frame):
+        with self.condition:
+            self.epoch += 1
+            self.reset_requested = False
+            self.running = False
+            self.speed = 0.
+            self.publish(frame)
+
+    def set_speed(self, speed):
+        with self.condition:
+            self.speed = speed
 
     def enqueue(self, frames):
         while not self.closed:
             try:
-                self.chunks.put(frames, timeout=0.2)
+                self.chunks.put((self.epoch, frames), timeout=0.2)
                 return
             except Full:
                 continue
@@ -187,7 +218,7 @@ class Browser:
         next_frame = time.monotonic()
         while not self.closed:
             try:
-                frames = self.chunks.get(timeout=0.2)
+                epoch, frames = self.chunks.get(timeout=0.2)
             except Empty:
                 continue
             try:
@@ -196,7 +227,9 @@ class Browser:
                         return
                     now = time.monotonic()
                     time.sleep(max(0.0, next_frame - now))
-                    self.publish(frame)
+                    if not self.publish(frame, epoch=epoch):
+                        next_frame = time.monotonic()
+                        break
                     next_frame = max(now, next_frame) + 1 / 24
             finally:
                 self.chunks.task_done()

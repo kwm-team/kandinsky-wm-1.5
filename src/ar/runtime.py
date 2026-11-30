@@ -117,7 +117,9 @@ class ARRuntime:
         intrinsics = startup_intrinsics.to(device=self.device, dtype=torch.float32)[
             None
         ].repeat(capacity, 1, 1)
-        poses[0] = startup_pose.to(device=self.device, dtype=torch.float32).double()
+        self.anchor_pose = startup_pose.to(device=self.device, dtype=torch.float32).double()
+        self.anchor_intrinsics = intrinsics[0].clone()
+        poses[0].copy_(self.anchor_pose)
         stream_class = NativeStream
         stream_kwargs = {}
         self.graph_readers = []
@@ -158,6 +160,20 @@ class ARRuntime:
             make_stream(final_model) if final_model is not None else None
         )
         self.cursor = 1
+        self._commit_anchor()
+
+    @torch.inference_mode()
+    def reset(self):
+        """Return to the original reference and seed while retaining captured graphs."""
+        self.generator.manual_seed(self.seed)
+        self.cursor = 1
+        self.stream.clear()
+        self.stream.gauge_id = self.stream.generation_chunks = 0
+        self.stream.poses[0].copy_(self.anchor_pose)
+        self.stream.intrinsics[0].copy_(self.anchor_intrinsics)
+        self._commit_anchor()
+
+    def _commit_anchor(self):
         with (
             torch.inference_mode(),
             torch.autocast(self.device.type, dtype=torch.bfloat16),

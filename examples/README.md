@@ -17,6 +17,6 @@ Each trajectory is a standalone JSON file. `camera_to_world` contains one homoge
 
 Run `python examples/make_trajectories.py` to regenerate the coordinates. Keep the prompt and seed fixed when comparing trajectories.
 
-Each UCPE gallery clip uses the shared reference frame, prompt and seed 42 with deterministic VAE decoding. See the repository README to play the videos side by side. [Video gallery](../README.md#examples) · [GPU comparisons](../docs/reproducibility.md)
+Each UCPE gallery clip uses the shared reference frame, prompt and seed 42 with deterministic VAE decoding. See the repository README to play the videos side by side. [Video gallery](../README.md#examples)
 
 The F2LF camera file stores two endpoint poses and shared intrinsics in a local East-North-Up frame. The runtime derives the path between those endpoints. The F2LF gallery fixes the references, captions and seed and varies only the lateral offset. [F2LF input format](../src/f2lf/README.md#camera-json)

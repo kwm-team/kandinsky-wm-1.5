@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Drive</title>
+<style>
+:root{color-scheme:dark;--bg:#111416;--panel:#1b2023;--line:#343a3d;--ink:#f4f5f1;--muted:#b6c0c3;--green:#c8f18d;--amber:#f4d698}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{width:min(1180px,100% - 48px,max(540px,(100svh - 230px) * 16 / 9));margin:32px auto 28px}
+header,.toolbar,.actions,.key-guide,.settings,.telemetry{display:flex;align-items:center;gap:16px}
+header{justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(25px,4vw,36px);margin:0;letter-spacing:-.06em;line-height:1}
+.telemetry{gap:12px;color:var(--muted);font:12px ui-monospace,monospace}
+#status{color:var(--amber);font:600 13px system-ui,sans-serif}
+#status[data-state="driving"]{color:var(--green)}
+.viewport{position:relative;display:grid;place-items:center;overflow:hidden;background:#0a0c0d;border:1px solid var(--line);border-radius:12px;aspect-ratio:16/9}
+.viewport:fullscreen{border:0;border-radius:0;aspect-ratio:auto}
+.viewport img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.viewport img[hidden]{display:none}
+.readout{position:absolute;left:16px;bottom:16px;display:flex;align-items:baseline;gap:6px;padding:8px 12px;border-radius:8px;background:#0d1114dc;color:var(--muted);font-size:12px}
+.readout output{font:600 26px ui-monospace,monospace;color:var(--ink)}
+.toolbar{justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.actions,.settings{gap:8px;flex-wrap:wrap}
+button{font:600 14px system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:9px 13px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:not(:disabled):hover{border-color:var(--muted)}
+button.primary{background:var(--green);color:#182112;border-color:var(--green);min-width:110px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.settings{padding:12px 0 0;color:var(--muted);gap:12px 20px;min-height:44px}
+.settings label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input{accent-color:var(--green)}
+.key-guide{gap:8px 15px;flex-wrap:wrap;margin-top:13px;color:var(--muted)}
+.key-guide[hidden]{display:none}
+kbd{display:inline-grid;place-content:center;min-width:25px;height:24px;padding:0 5px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--panel);font:12px ui-monospace,monospace}
+kbd[data-held="true"]{background:var(--green);color:#182112;border-color:var(--green)}
+@media(max-width:620px){main{width:calc(100% - 24px);margin-top:18px}header{align-items:flex-start}.telemetry{flex-wrap:wrap;justify-content:flex-end;gap:3px 9px}.readout{left:8px;bottom:8px}.key-guide{gap:7px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>AR Drive</h1><div class="telemetry"><span id="resolution"></span><span id="rate" aria-label="Stream frame rate"></span><span id="status" role="status">Connecting</span></div></header>
+<div class="viewport" id="viewport" tabindex="0" aria-label="Driving viewport">
+  <img id="stream" src="/stream" alt="World model driving stream">
+  <img id="poster" src="/frame.jpg" alt="" aria-hidden="true">
+  <div class="readout"><output id="speed" aria-label="Simulated speed">0</output> km/h</div>
+</div>
+<div class="toolbar">
+  <div class="actions"><button id="drive" class="primary" disabled>Start drive</button><button id="reset" disabled>Restart</button></div>
+  <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
+</div>
+<div class="settings">
+  <label for="limit">Speed limit <input id="limit" type="range" min="20" max="200" value="30"><output id="limit-value">30 km/h</output></label>
+  <label><input id="show-controls" type="checkbox" checked> Show controls</label>
+</div>
+<div class="key-guide" id="keys">
+  <span><kbd data-key="KeyW">W</kbd> Accelerate</span>
+  <span><kbd data-key="KeyS">S</kbd> Brake</span>
+  <span><kbd data-key="KeyA">A</kbd> <kbd data-key="KeyD">D</kbd> Steer</span>
+  <span><kbd>Space</kbd> Start or pause</span>
+  <span><kbd>R</kbd> Restart</span>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const drivingKeys = {KeyW:"forward", KeyS:"brake", KeyA:"left", KeyD:"right"};
+const held = new Set();
+const drive = byId("drive");
+const restart = byId("reset");
+const limit = byId("limit");
+const viewport = byId("viewport");
+const poster = byId("poster");
+let running = false, ready = false, sending = false, dirty = false, resetPending = false, resetting = false;
+let previousFrame = null, driveStartsAt = 0, lastFrameTime = 0, lastRateTime = 0;
+let samples = [];
+
+function reflectKeys() {
+  for (const element of document.querySelectorAll("kbd[data-key]")) {
+    element.dataset.held = held.has(element.dataset.key);
+  }
+}
+async function sendInput() {
+  if (sending) { dirty = true; return; }
+  sending = true;
+  const reset = resetPending;
+  resetPending = false;
+  try {
+    const response = await fetch("/keys", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({running, keys:[...held].map(key => drivingKeys[key]), speed_limit:Number(limit.value), reset})});
+    if (!response.ok) throw Error();
+  } catch (_) {
+    running = false;
+    held.clear();
+    reflectKeys();
+    resetting = false;
+    setStatus("Connection lost");
+  } finally {
+    sending = false;
+    if (dirty) { dirty = false; sendInput(); }
+  }
+}
+function setStatus(label, state = "") {
+  const status = byId("status");
+  if (status.textContent !== label) status.textContent = label;
+  status.dataset.state = state;
+}
+function pause() {
+  running = false;
+  held.clear();
+  reflectKeys();
+  drive.textContent = "Start drive";
+  sendInput();
+}
+function toggleDrive() {
+  if (!ready || resetting) return;
+  if (running) { pause(); return; }
+  running = true;
+  driveStartsAt = previousFrame ?? 0;
+  samples = [];
+  drive.textContent = "Pause";
+  viewport.focus({preventScroll:true});
+  setStatus("Waiting for video");
+  sendInput();
+}
+function resetDrive() {
+  if (!ready || resetting) return;
+  resetPending = resetting = true;
+  restart.disabled = drive.disabled = true;
+  setStatus("Returning to start");
+  pause();
+}
+drive.addEventListener("click", toggleDrive);
+restart.addEventListener("click", resetDrive);
+limit.addEventListener("input", () => {
+  byId("limit-value").textContent = limit.value + " km/h";
+  if (running) sendInput();
+});
+byId("show-controls").addEventListener("change", event => byId("keys").hidden = !event.target.checked);
+byId("fullscreen").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await viewport.requestFullscreen();
+  } catch (_) {}
+});
+document.addEventListener("fullscreenchange", () => {
+  const fullscreen = Boolean(document.fullscreenElement);
+  byId("fullscreen").setAttribute("aria-pressed", fullscreen);
+  byId("fullscreen").textContent = fullscreen ? "Exit fullscreen" : "Fullscreen";
+});
+addEventListener("keydown", event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.("input, button, textarea, select")) return;
+  if (event.code === "Space" || event.code === "KeyR") {
+    event.preventDefault();
+    if (!event.repeat) (event.code === "Space" ? toggleDrive : resetDrive)();
+  } else if (drivingKeys[event.code]) {
+    event.preventDefault();
+    if (running && !event.repeat) { held.add(event.code); reflectKeys(); sendInput(); }
+  }
+});
+addEventListener("keyup", event => {
+  if (held.delete(event.code)) { reflectKeys(); if (running) sendInput(); }
+});
+addEventListener("blur", () => { if (running) pause(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && running) pause(); });
+setInterval(() => { if (running) sendInput(); }, 120);
+
+async function refresh() {
+  try {
+    const response = await fetch("/status", {cache:"no-store", signal:AbortSignal.timeout(1500)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    const now = performance.now();
+    if (previousFrame !== null && data.frame !== previousFrame) lastFrameTime = now;
+    if (running && lastFrameTime && now - lastFrameTime < 1000) {
+      samples.push([data.frame, now]);
+      while (samples.length > 2 && now - samples[0][1] > 1200) samples.shift();
+      if (samples.length > 1 && now - lastRateTime > 800 && now - samples[0][1] > 650) {
+        const [frames, time] = samples[0];
+        byId("rate").textContent = Math.min(24, (data.frame - frames) * 1000 / (now - time)).toFixed(0) + " fps";
+        lastRateTime = now;
+      }
+    } else {
+      samples = [];
+      byId("rate").textContent = "";
+    }
+    if (previousFrame === 0 && data.frame > 0 && !poster.naturalWidth)
+      poster.src = "/frame.jpg?v=" + data.frame;
+    previousFrame = data.frame;
+    ready = !data.warming;
+    if (resetting && !resetPending && !sending && !data.resetting) {
+      resetting = false;
+      poster.src = "/frame.jpg?v=" + data.frame;
+      poster.hidden = false;
+    }
+    if (running && data.frame > driveStartsAt && byId("stream").naturalWidth)
+      poster.hidden = true;
+    drive.disabled = restart.disabled = !ready || resetting;
+    byId("speed").textContent = Math.round(data.speed);
+    byId("resolution").textContent = data.resolution.join(" × ");
+    if (data.warming) setStatus(data.warmup ? `Warming up ${data.warmup[0]}/${data.warmup[1]}` : "Warming up");
+    else if (resetting || data.resetting) setStatus("Returning to start");
+    else if (!running) setStatus("Paused");
+    else if (!lastFrameTime || now - lastFrameTime > 1000) setStatus("Waiting for video");
+    else setStatus("Driving", "driving");
+  } catch (_) {
+    if (previousFrame !== null) setStatus("Connection lost");
+  } finally {
+    setTimeout(refresh, 300);
+  }
+}
+refresh();
+</script>
+</body>
+</html>

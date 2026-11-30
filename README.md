@@ -4,7 +4,9 @@
 
 # Kandinsky WM 1.5 · Autonomous Driving
 
-[Model weights](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV) · [Hugging Face collection (team access)](https://huggingface.co/collections/kandinskylab/kandinsky-wm-15-6b0420ff37178b56f3ae1f14) · [Kandinsky WM 1.0](https://github.com/kandinskylab/kandinsky-wm) · [Habr article on WM 1.0](https://habr.com/ru/companies/sberbank/articles/1054966/)
+<a href="https://kandinskylab.ai/"><img alt="KandinskyLab" src="https://img.shields.io/badge/KandinskyLab-76E0B7?style=for-the-badge"></a>
+<a href="https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV"><img alt="HF Model" src="https://img.shields.io/badge/HF%20Model-FFD21E?style=for-the-badge"></a>
+<a href="https://habr.com/ru/companies/sberbank/articles/1110862"><img alt="Habr article" src="https://img.shields.io/badge/Habr%20article-D9622B?style=for-the-badge"></a>
 
 </div>
 
@@ -19,16 +21,16 @@ The release also includes explicit camera control, autoregressive continuation a
 
 ## Model Zoo
 
-The four checkpoints are stored in one Hugging Face repository. Each has its own inference configuration and assets. The GitHub quickstarts run each checkpoint with its native pipeline. [Weight bundles and download sizes](docs/weights.md)
+The four checkpoints are stored in one Hugging Face repository. Each has its own inference configuration and assets. The GitHub quickstarts run each checkpoint with its native pipeline.
 
 | Checkpoint | Generation mode | Quickstart |
 | --- | --- | --- |
 | [**Base AV**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/base-av) | Image-to-video and video continuation with text or timed prompts | [Base AV](src/base_av/README.md) |
 | [**UCPE**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ucpe) | Text, image or video conditioning with a calibrated camera trajectory | [UCPE](src/ucpe/README.md) |
-| [**AR**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ar) | Autoregressive continuation with a calibrated camera trajectory or live steering | [AR](src/ar/README.md) · [Keyboard demo](docs/ar-demo.md) |
+| [**AR**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ar) | Autoregressive continuation with a calibrated camera trajectory or live steering | [AR](src/ar/README.md) · [Keyboard demo](src/ar/README.md#drive-with-the-keyboard) |
 | [**F2LF**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/f2lf) | First-to-last-frame generation along a calibrated camera path | [F2LF](src/f2lf/README.md) |
 
-[Example inputs and coordinate conventions](examples/README.md) · [Reproducibility](docs/reproducibility.md)
+[Example inputs and coordinate conventions](examples/README.md)
 
 ## Examples
 
@@ -82,23 +84,21 @@ Four continuations share a reference frame, prompt and seed. [Shared reference f
 
 ### Autoregressive continuation
 
-A long driving scene continued by the AR checkpoint. The preview shows an excerpt at 10× playback speed. The full recording plays at 12× and runs for 2:23. [Keyboard demo](docs/ar-demo.md)
+A long driving scene continued by the AR checkpoint. The preview shows an excerpt at 10× playback speed. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
 
-[![Autoregressive driving scene preview](examples/ar/long-drive/preview.webp)](https://gigaeye-kandinsky-spark.obs.ru-moscow-1.hc.sbercloud.ru/kunitsyn/ar-recordings/2026-11-27/P2-2xSR-30min-20261126-230947-stopped-12x.mp4)
-
-[Watch the full MP4](https://gigaeye-kandinsky-spark.obs.ru-moscow-1.hc.sbercloud.ru/kunitsyn/ar-recordings/2026-11-27/P2-2xSR-30min-20261126-230947-stopped-12x.mp4)
+![Autoregressive driving scene preview](examples/ar/long-drive/preview.webp)
 
 ### F2LF endpoint control
 
 Three camera paths share the same endpoints, captions and seed. The left and right arcs shift the midpoint by 3.5 m. [Inputs and reproduction command](examples/f2lf/directions/README.md)
 
-| Straight path | Left arc | Right arc |
-| --- | --- | --- |
-| [![F2LF straight path](examples/f2lf/directions/straight.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/straight.mp4) | [![F2LF 3.5 metre left arc](examples/f2lf/directions/left-3.5m.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/left-3.5m.mp4) | [![F2LF 3.5 metre right arc](examples/f2lf/directions/right-3.5m.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/right-3.5m.mp4) |
+![F2LF camera paths from left to right: straight path, left arc and right arc](examples/f2lf/directions/comparison.webp)
+
+[Straight path MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/straight.mp4) · [Left arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/left-3.5m.mp4) · [Right arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/right-3.5m.mp4)
 
 ## PAI-Bench-G results
 
-The compared runs cover the same 118 image-to-video scene IDs and benchmark questions. Each video contributes equally to the accuracy score. The eight accident scenes are included in the AV total. [PAI-Bench-G](https://github.com/SHI-Labs/physical-ai-bench/tree/main/generation) · [Protocol and scores](docs/benchmark.md)
+The compared runs cover the same 118 image-to-video scene IDs and benchmark questions. Each video contributes equally to the accuracy score. The eight accident scenes are included in the AV total. [PAI-Bench-G](https://github.com/SHI-Labs/physical-ai-bench/tree/main/generation)
 
 | Model | Qwen3-VL 235B · AV ↑ | Qwen3-VL 235B · Accidents ↑ | ChatGPT frame review · AV ↑ | ChatGPT frame review · Accidents ↑ |
 | --- | ---: | ---: | ---: | ---: |
@@ -107,19 +107,19 @@ The compared runs cover the same 118 image-to-video scene IDs and benchmark ques
 | Cosmos3-Nano | 74.94 | 67.18 | 68.98 | 49.63 |
 | Cosmos3-Edge | 65.91 | 34.79 | 60.15 | 15.00 |
 
-The Qwen scores share an evaluator and question set. Generation settings and prompt adaptation vary by model. The ChatGPT columns report supplementary sampled-frame reviews. ¹ MiniMax H3 used a separate ChatGPT review. [Per-scene scores](docs/paibench-av118-scores.csv) · [MiniMax H3 review](https://gigaeye-kandinsky-spark.obs.ru-moscow-1.hc.sbercloud.ru/bulygin/habr/physical_ai_av/research/pai_h3_chatgpt_20261116/results.json)
+The Qwen scores share an evaluator and question set. Generation settings and prompt adaptation vary by model. The ChatGPT columns report supplementary sampled-frame reviews. ¹ MiniMax H3 used a separate ChatGPT review.
 
 ## Installation
 
 Install `uv` and run from the repository root on Linux x86-64. Use Python 3.12 and the CUDA 12.8 toolkit for the GPU quickstarts. The dependency sets are locked in `uv.lock`. Use `base-av-f2lf` for Base AV or F2LF, or `ucpe-ar` for UCPE or AR. Each quickstart gives the matching FlashAttention build command. [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
 
-Set up the Base AV environment and download its weights at the pinned release revision. Use `--model ucpe`, `--model ar` or `--model f2lf` to download another bundle. [Weight bundles and AR components](docs/weights.md)
+Set up the Base AV environment and download its weights at the pinned release revision. Use `--model ucpe`, `--model ar` or `--model f2lf` to download another bundle.
 
 ```bash
 uv sync --locked --python 3.12 --extra hub --extra base-av-f2lf --group flash-build
 MAX_JOBS=4 uv pip install --no-build-isolation flash-attn==2.7.4.post1
 source .venv/bin/activate
-kwm-av fetch --repo-id kandinskylab/Kandinsky-WM-1.5-AV \
+python scripts/weights.py fetch --repo-id kandinskylab/Kandinsky-WM-1.5-AV \
   --revision 4d0011bb8650201985e51d39b2a1d75240ab37b5 \
   --model base-av --output weights
 ```
@@ -148,7 +148,7 @@ python scripts/infer_ucpe.py --weights-dir weights/ucpe --image examples/referen
   --deterministic --seed 42 --output outputs/ucpe-straight.mp4
 ```
 
-Repeat with `examples/left.json`, `examples/right.json` or `examples/stationary.json` and a different output path. UCPE also accepts a video prefix or generates from text and a calibrated trajectory. [UCPE quickstart](src/ucpe/README.md) · [Coordinate convention](docs/ucpe.md)
+Repeat with `examples/left.json`, `examples/right.json` or `examples/stationary.json` and a different output path. UCPE also accepts a video prefix or generates from text and a calibrated trajectory. [UCPE quickstart](src/ucpe/README.md)
 
 ## AR
 
@@ -163,7 +163,7 @@ TORCH_COMPILE_DISABLE=1 python scripts/infer_ar.py --weights weights/ar \
 
 The AR guide covers direct prompt encoding, precomputed text features, the decoder and the optional final-step model. [AR quickstart](src/ar/README.md)
 
-For live driving, start the keyboard demo with the same AR bundle. The guide covers the eight-H100 TP7 launch and measured 16:9 throughput. [Keyboard demo](docs/ar-demo.md)
+For keyboard driving, the `--realtime` profile uses eight H100s at 768×432 with the final-step GAN. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
 
 ## F2LF
 
@@ -179,6 +179,16 @@ python scripts/infer_f2lf.py --weights weights/f2lf \
 
 [F2LF quickstart and camera format](src/f2lf/README.md)
 
+## Upscale a generated video
+
+Kandinsky 6.0 VSR 2.0 runs offline on one CUDA GPU. The command uses the
+same pinned two-step, 2.25× profile as the 18 MP4s in the example gallery.
+
+```bash
+UV_PROJECT_ENVIRONMENT=.venv-vsr uv sync --locked --python 3.12 --extra base-av-f2lf
+.venv-vsr/bin/python scripts/upscale_video.py --input outputs/ar.mp4 --output outputs/ar-sr.mp4
+```
+
 ## Repository layout
 
 | Directory | Responsibility |
@@ -189,7 +199,11 @@ python scripts/infer_f2lf.py --weights weights/f2lf \
 | `src/f2lf/` | Two-reference generation, metric camera geometry and RF sampling |
 | `scripts/` | Inference launchers for all four models |
 | `examples/` | Reference frame, prompt and standalone metric camera paths |
-| `src/kwm_av/` | Model-agnostic weight downloads and integrity checks |
+| `scripts/weights.py` | Model-agnostic weight downloads and integrity checks |
 | `tests/` | Release checks |
 
-Kandinsky code is available under MIT. The adapted video autoencoders retain Apache-2.0. [MIT license](LICENSE) · [Apache-2.0 license](LICENSE-APACHE)
+Kandinsky code is available under MIT. The adapted video autoencoders retain Apache-2.0. Both license texts are included in the repository license file. [License](LICENSE)
+
+## Related links
+
+[Kandinsky WM 1.0](https://github.com/kandinskylab/kandinsky-wm) · [Habr article on WM 1.0](https://habr.com/ru/companies/sberbank/articles/1054966/)

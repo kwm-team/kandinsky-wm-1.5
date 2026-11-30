@@ -9,14 +9,14 @@ supported-markers = [
     "platform_machine == 'x86_64' and sys_platform == 'linux'",
 ]
 conflicts = [[
-    { package = "kandinsky-wm-av", extra = "base-av-f2lf" },
-    { package = "kandinsky-wm-av", extra = "ucpe-ar" },
+    { package = "kandinsky-wm-1-5", extra = "base-av-f2lf" },
+    { package = "kandinsky-wm-1-5", extra = "ucpe-ar" },
 ], [
-    { package = "kandinsky-wm-av", extra = "base-av-f2lf" },
-    { package = "kandinsky-wm-av", group = "test" },
+    { package = "kandinsky-wm-1-5", extra = "base-av-f2lf" },
+    { package = "kandinsky-wm-1-5", group = "test" },
 ], [
-    { package = "kandinsky-wm-av", extra = "ucpe-ar" },
-    { package = "kandinsky-wm-av", group = "test" },
+    { package = "kandinsky-wm-1-5", extra = "ucpe-ar" },
+    { package = "kandinsky-wm-1-5", group = "test" },
 ]]
 
 [[package]]
@@ -92,8 +92,8 @@ name = "anyio"
 version = "4.16.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "idna", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "typing-extensions", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
+    { name = "idna", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
@@ -247,8 +247,8 @@ name = "httpcore2"
 version = "2.16.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "h11", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "truststore", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
+    { name = "h11", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "truststore", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/92/9d/df40b41f7db0370f82019820709244e7b660c52aa3da3c9e5c4e8141f6e6/httpcore2-2.16.2.tar.gz", hash = "sha256:6c519d0f7b44f7269fa9bbb4d2763db395a4a2370f046d8e8e0a4b38227815d2", size = 70064, upload-time = "2026-11-16T10:12:19.491Z" }
 wheels = [
@@ -260,11 +260,11 @@ name = "httpx2"
 version = "2.16.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "anyio", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "httpcore2", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "idna", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "truststore", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "typing-extensions", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
+    { name = "anyio", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "httpcore2", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "idna", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "truststore", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1c/77/6515121dc5ac3c743ad1bff5afe635bcd1a3f23cc40db3c5c89f7d02917d/httpx2-2.16.2.tar.gz", hash = "sha256:748b615678f07d8e3b183efe81ad13b655ca88bfc56ce4589219b2d442860574", size = 103370, upload-time = "2026-11-16T10:12:20.49Z" }
 wheels = [
@@ -280,14 +280,14 @@ resolution-markers = [
     "python_full_version < '3.12' and platform_machine == 'x86_64' and sys_platform == 'linux'",
 ]
 dependencies = [
-    { name = "filelock", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "fsspec", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "hf-xet", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "packaging", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "pyyaml", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "requests", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "tqdm", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "typing-extensions", marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
+    { name = "filelock", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "fsspec", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "hf-xet", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "packaging", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "pyyaml", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "requests", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "tqdm", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/7c/b7/8cb61d2eece5fb05a83271da168186721c450eb74e3c31f7ef3169fa475b/huggingface_hub-0.36.2.tar.gz", hash = "sha256:1934304d2fb224f8afa3b87007d58501acfda9215b334eed53072dd5e815ff7a", size = 649782, upload-time = "2026-02-06T09:24:13.098Z" }
 wheels = [
@@ -303,15 +303,15 @@ resolution-markers = [
     "python_full_version < '3.12' and platform_machine == 'x86_64' and sys_platform == 'linux'",
 ]
 dependencies = [
-    { name = "click", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "filelock", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "fsspec", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "hf-xet", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "httpx2", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "packaging", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "pyyaml", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "tqdm", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "typing-extensions", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
+    { name = "click", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "filelock", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "fsspec", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "hf-xet", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "httpx2", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "packaging", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "pyyaml", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "tqdm", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/75/2a/b00ccb0cb53e46f2d1fef791bab4daefcdea5ec8deae478efee52a67b988/huggingface_hub-2.5.0.tar.gz", hash = "sha256:6ad8a9ea6f7e7b193f16cd94616cd2291fcde073bd20c28a73b567bfcc2ed94d", size = 1077448, upload-time = "2026-11-26T15:42:21.504Z" }
 wheels = [
@@ -354,8 +354,8 @@ name = "importlib-metadata"
 version = "10.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "lazy-importer", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "zipp", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "lazy-importer", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "zipp", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a6/91/0ef39e4ef4407de276289a3759977ac3a8cc546f59c55d725750eae3f41b/importlib_metadata-10.2.0.tar.gz", hash = "sha256:9413a2029fd9ca5669d27f1386071bbfe3c7ebca0545692ec975088241fe1d79", size = 72457, upload-time = "2026-11-09T19:09:10.915Z" }
 wheels = [
@@ -384,9 +384,9 @@ wheels = [
 ]
 
 [[package]]
-name = "kandinsky-wm-av"
+name = "kandinsky-wm-1-5"
 version = "0.2.0"
-source = { editable = "." }
+source = { virtual = "." }
 default-groups = []
 
 [package.optional-dependencies]
@@ -407,8 +407,8 @@ base-av-f2lf = [
     { name = "transformers", version = "5.19.0", source = { registry = "https://pypi.org/simple" } },
 ]
 hub = [
-    { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra == 'group-15-kandinsky-wm-av-test')" },
-    { name = "huggingface-hub", version = "2.5.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test'" },
+    { name = "huggingface-hub", version = "0.36.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra == 'group-16-kandinsky-wm-1-5-test')" },
+    { name = "huggingface-hub", version = "2.5.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test'" },
 ]
 ucpe-ar = [
     { name = "accelerate", version = "1.4.0", source = { registry = "https://pypi.org/simple" } },
@@ -467,8 +467,8 @@ requires-dist = [
     { name = "safetensors", marker = "extra == 'ucpe-ar'", specifier = "==0.5.3" },
     { name = "scipy", marker = "extra == 'base-av-f2lf'", specifier = "==1.15.2" },
     { name = "scipy", marker = "extra == 'ucpe-ar'", specifier = "==1.15.2" },
-    { name = "torch", marker = "extra == 'base-av-f2lf'", specifier = "==2.7.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kandinsky-wm-av", extra = "base-av-f2lf" } },
-    { name = "torch", marker = "extra == 'ucpe-ar'", specifier = "==2.7.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kandinsky-wm-av", extra = "ucpe-ar" } },
+    { name = "torch", marker = "extra == 'base-av-f2lf'", specifier = "==2.7.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kandinsky-wm-1-5", extra = "base-av-f2lf" } },
+    { name = "torch", marker = "extra == 'ucpe-ar'", specifier = "==2.7.0", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "kandinsky-wm-1-5", extra = "ucpe-ar" } },
     { name = "torchvision", marker = "extra == 'base-av-f2lf'", specifier = "==0.22.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torchvision", marker = "extra == 'ucpe-ar'", specifier = "==0.22.0", index = "https://download.pytorch.org/whl/cu128" },
     { name = "transformers", marker = "extra == 'base-av-f2lf'", specifier = "==5.19.0" },
@@ -492,7 +492,7 @@ test = [
     { name = "ruff", specifier = "==0.9.10" },
     { name = "safetensors" },
     { name = "scipy" },
-    { name = "torch", specifier = "==2.7.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "kandinsky-wm-av", group = "test" } },
+    { name = "torch", specifier = "==2.7.0", index = "https://download.pytorch.org/whl/cpu", conflict = { package = "kandinsky-wm-1-5", group = "test" } },
 ]
 
 [[package]]
@@ -629,7 +629,7 @@ name = "nvidia-cudnn-cu12"
 version = "9.7.1.26"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "nvidia-cublas-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/25/dc/dc825c4b1c83b538e207e34f48f86063c88deaa35d46c651c7c181364ba2/nvidia_cudnn_cu12-9.7.1.26-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:6d011159a158f3cfc47bf851aea79e31bcff60d530b70ef70474c84cac484d07", size = 726851421, upload-time = "2025-02-06T22:18:29.812Z" },
@@ -640,7 +640,7 @@ name = "nvidia-cufft-cu12"
 version = "11.3.3.41"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ac/26/b53c493c38dccb1f1a42e1a21dc12cba2a77fbe36c652f7726d9ec4aba28/nvidia_cufft_cu12-11.3.3.41-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:da650080ab79fcdf7a4b06aa1b460e99860646b176a43f6208099bdc17836b6a", size = 193118795, upload-time = "2025-01-23T17:56:30.536Z" },
@@ -667,9 +667,9 @@ name = "nvidia-cusolver-cu12"
 version = "11.7.2.55"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cusparse-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "nvidia-cublas-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cusparse-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c2/08/953675873a136d96bb12f93b49ba045d1107bc94d2551c52b12fa6c7dec3/nvidia_cusolver_cu12-11.7.2.55-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:4d1354102f1e922cee9db51920dba9e2559877cf6ff5ad03a00d853adafb191b", size = 260373342, upload-time = "2025-01-23T17:58:56.406Z" },
@@ -680,7 +680,7 @@ name = "nvidia-cusparse-cu12"
 version = "12.5.7.53"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c2/ab/31e8149c66213b846c082a3b41b1365b831f41191f9f40c6ddbc8a7d550e/nvidia_cusparse_cu12-12.5.7.53-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3c1b61eb8c85257ea07e9354606b26397612627fdcd327bfd91ccf6155e7c86d", size = 292064180, upload-time = "2025-01-23T18:00:23.233Z" },
@@ -723,8 +723,8 @@ name = "omegaconf"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "antlr4-python3-runtime", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "pyyaml", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "antlr4-python3-runtime", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "pyyaml", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/09/48/6388f1bb9da707110532cb70ec4d2822858ddfb44f1cdf1233c20a80ea4b/omegaconf-2.3.0.tar.gz", hash = "sha256:d5d4b6d29955cc50ad50c46dc269bcd92c6e00f5f90d23ab5fee7bfca4ba4cc7", size = 3298120, upload-time = "2022-12-08T20:59:22.753Z" }
 wheels = [
@@ -873,10 +873,10 @@ name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "charset-normalizer", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "idna", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "urllib3", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "certifi", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "charset-normalizer", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "idna", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "urllib3", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
 wheels = [
@@ -1025,8 +1025,8 @@ dependencies = [
     { name = "filelock" },
     { name = "fsspec" },
     { name = "jinja2" },
-    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and (extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test') or extra == 'extra-15-kandinsky-wm-av-ucpe-ar' and extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-15-kandinsky-wm-av-base-av-f2lf' and extra != 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and (extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test') or extra == 'extra-15-kandinsky-wm-av-ucpe-ar' and extra == 'group-15-kandinsky-wm-av-test'" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and (extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test') or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' and extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and extra != 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and (extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test') or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' and extra == 'group-16-kandinsky-wm-1-5-test'" },
     { name = "setuptools", marker = "python_full_version >= '3.12'" },
     { name = "sympy" },
     { name = "typing-extensions" },
@@ -1045,29 +1045,29 @@ resolution-markers = [
     "python_full_version < '3.12' and platform_machine == 'x86_64' and sys_platform == 'linux'",
 ]
 dependencies = [
-    { name = "filelock", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "fsspec", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "jinja2", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar') or extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and (extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test') or extra == 'extra-15-kandinsky-wm-av-ucpe-ar' and extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and (extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar') or extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' and (extra == 'extra-15-kandinsky-wm-av-ucpe-ar' or extra == 'group-15-kandinsky-wm-av-test') or extra == 'extra-15-kandinsky-wm-av-ucpe-ar' and extra == 'group-15-kandinsky-wm-av-test'" },
-    { name = "nvidia-cublas-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cuda-cupti-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cuda-nvrtc-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cuda-runtime-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cudnn-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cufft-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cufile-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-curand-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cusolver-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cusparse-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-cusparselt-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-nccl-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "nvidia-nvtx-cu12", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "filelock", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "fsspec", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "jinja2", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar') or extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and (extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test') or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' and extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "networkx", version = "3.7", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and (extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar') or extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' and (extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' or extra == 'group-16-kandinsky-wm-1-5-test') or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar' and extra == 'group-16-kandinsky-wm-1-5-test'" },
+    { name = "nvidia-cublas-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cuda-cupti-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cuda-nvrtc-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cuda-runtime-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cudnn-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cufft-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cufile-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-curand-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cusolver-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cusparse-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-cusparselt-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-nccl-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-nvjitlink-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "nvidia-nvtx-cu12", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
     { name = "setuptools", marker = "python_full_version >= '3.12'" },
-    { name = "sympy", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "triton", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "typing-extensions", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "sympy", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "triton", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "typing-extensions", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://download-r2.pytorch.org/whl/cu128/torch-2.7.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:c4bbc0b4be60319ba1cefc90be9557b317f0b3c261eeceb96ca6e0343eec56bf", upload-time = "2025-04-22T18:20:00Z" },
@@ -1079,9 +1079,9 @@ name = "torchvision"
 version = "0.22.0+cu128"
 source = { registry = "https://download.pytorch.org/whl/cu128" }
 dependencies = [
-    { name = "numpy", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "pillow", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
-    { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "numpy", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "pillow", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
+    { name = "torch", version = "2.7.0+cu128", source = { registry = "https://download.pytorch.org/whl/cu128" }, marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://download-r2.pytorch.org/whl/cu128/torchvision-0.22.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:f3ac527d58b4c2043eb8d9e29fc56cd1751f36f2aaa6dc75e34ec54c951bcb9c", upload-time = "2025-04-22T18:30:20Z" },
@@ -1151,7 +1151,7 @@ name = "triton"
 version = "3.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "setuptools", marker = "extra == 'extra-15-kandinsky-wm-av-base-av-f2lf' or extra == 'extra-15-kandinsky-wm-av-ucpe-ar'" },
+    { name = "setuptools", marker = "extra == 'extra-16-kandinsky-wm-1-5-base-av-f2lf' or extra == 'extra-16-kandinsky-wm-1-5-ucpe-ar'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/c5/4874a81131cc9e934d88377fbc9d24319ae1fb540f3333b4e9c696ebc607/triton-3.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3161a2bf073d6b22c4e2f33f951f3e5e3001462b2570e6df9cd57565bdec2984", size = 156528461, upload-time = "2025-04-09T20:27:32.599Z" },
