@@ -50,11 +50,11 @@ Each example includes its conditioning frame and generation prompt.
 
 ### Accident scenes
 
-Base AV renders from CAViAR dashcam frames, generated with seed 1137. [Input frames, prompts and generation command](examples/accidents/README.md)
+Base AV renders from dashcam frames, generated with seed 1137. [Input frames, prompts and generation command](examples/accidents/README.md)
 
 | Van and oncoming SUV at dusk | SUV clips a pickup on the freeway |  Sideswipe on a curve at night |
 | --- | --- | --- |
-| [![An oncoming SUV passes close to a white van at dusk](examples/accidents/caviar-00776/video.webp)](examples/accidents/caviar-00776/00776__1137.mp4) | [![A green SUV hits the right rear of a white pickup](examples/accidents/caviar-00832/video.webp)](examples/accidents/caviar-00832/00832__1137.mp4) | [![Two cars sideswipe on a lit curve at night](examples/accidents/caviar-00982/video.webp)](examples/accidents/caviar-00982/00982__1137.mp4) |
+| [![An oncoming SUV passes close to a white van at dusk](examples/accidents/van-and-suv-at-dusk/video.webp)](examples/accidents/van-and-suv-at-dusk/video.mp4) | [![A green SUV hits the right rear of a white pickup](examples/accidents/freeway-pickup-collision/video.webp)](examples/accidents/freeway-pickup-collision/video.mp4) | [![Two cars sideswipe on a lit curve at night](examples/accidents/nighttime-sideswipe/video.webp)](examples/accidents/nighttime-sideswipe/video.mp4) |
 
 ### Temporal text · motorcycle entry
 

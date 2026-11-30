@@ -1,21 +1,21 @@
 # Base AV accident examples
 
-The three CAViAR clips in the main gallery use seed 1137. Each clip runs for five seconds at 24 fps. The MP4s are the 1728×1152 super-resolution renders. [SHA-256 checksums](caviar-checksums.csv)
+The three dashcam clips in the main gallery use seed 1137. Each clip runs for five seconds at 24 fps. The MP4s are the 1728×1152 super-resolution renders. [SHA-256 checksums](dashcam-checksums.csv)
 
-| CAViAR ID | Scene | Inputs | Video |
-| --- | --- | --- | --- |
-| `00776` | Van and oncoming SUV at dusk | [Frame](caviar-00776/reference.png) · [Prompt](caviar-00776/prompt.txt) | [WebP](caviar-00776/video.webp) · [MP4](caviar-00776/00776__1137.mp4) |
-| `00832` | SUV clips a pickup on the freeway | [Frame](caviar-00832/reference.png) · [Prompt](caviar-00832/prompt.txt) | [WebP](caviar-00832/video.webp) · [MP4](caviar-00832/00832__1137.mp4) |
-| `00982` | Sideswipe on a curve at night | [Frame](caviar-00982/reference.png) · [Prompt](caviar-00982/prompt.txt) | [WebP](caviar-00982/video.webp) · [MP4](caviar-00982/00982__1137.mp4) |
+| Scene | Inputs | Video |
+| --- | --- | --- |
+| Van and oncoming SUV at dusk | [Frame](van-and-suv-at-dusk/reference.png) · [Prompt](van-and-suv-at-dusk/prompt.txt) | [WebP](van-and-suv-at-dusk/video.webp) · [MP4](van-and-suv-at-dusk/video.mp4) |
+| SUV clips a pickup on the freeway | [Frame](freeway-pickup-collision/reference.png) · [Prompt](freeway-pickup-collision/prompt.txt) | [WebP](freeway-pickup-collision/video.webp) · [MP4](freeway-pickup-collision/video.mp4) |
+| Sideswipe on a curve at night | [Frame](nighttime-sideswipe/reference.png) · [Prompt](nighttime-sideswipe/prompt.txt) | [WebP](nighttime-sideswipe/video.webp) · [MP4](nighttime-sideswipe/video.mp4) |
 
-To generate a native-resolution clip, run this command from the repository root with the Base AV environment and weights installed. Set `ID` to any of the three scene IDs above.
+To generate a native-resolution clip, run this command from the repository root with the Base AV environment and weights installed. Set `SCENE` to the directory name for the clip you want to render.
 
 ```bash
-ID=00776
-SCENE="examples/accidents/caviar-$ID"
+SCENE=van-and-suv-at-dusk
+INPUT="examples/accidents/$SCENE"
 python scripts/infer_base_av.py --mode i2v --model-dir weights/base-av \
-  --image "$SCENE/reference.png" --prompt "$(cat "$SCENE/prompt.txt")" \
-  --seed 1137 --output "outputs/${ID}__1137.mp4"
+  --image "$INPUT/reference.png" --prompt "$(cat "$INPUT/prompt.txt")" \
+  --seed 1137 --output "outputs/$SCENE.mp4"
 ```
 
 ## PAI-Bench-G accident examples
