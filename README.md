@@ -50,7 +50,7 @@ Each example includes its conditioning frame and generation prompt.
 
 ### Accident scenes
 
-Base AV renders from dashcam frames, generated with seed 1137. [Input frames, prompts and generation command](examples/accidents/README.md)
+Three dashcam scenes rendered with Base AV. [First frames, prompts and generation command](examples/accidents/README.md)
 
 | Van and oncoming SUV at dusk | SUV clips a pickup on the freeway |  Sideswipe on a curve at night |
 | --- | --- | --- |

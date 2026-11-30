@@ -82,7 +82,7 @@ Pass a JSON array or compatible CSV manifest as `--input` and choose an `--outpu
 ]
 ```
 
-A Physical AI Bench CSV with `filename` and `prompt` columns is also supported. If an image path is omitted, images are looked up under `condition_image/` by video ID. A suffix of the form `__42` on the filename supplies a per-row seed. Otherwise the default is 1137. `--seed` overrides the seed for all rows.
+A Physical AI Bench CSV with `filename` and `prompt` columns is also supported. If an image path is omitted, images are looked up under `condition_image/` by video ID. A suffix of the form `__42` on the filename supplies a per-row seed. `--seed` overrides the seed for all rows.
 
 Use `--dry-run` to list resolved inputs and outputs, and `--start` and `--limit` to select a batch slice. A completed output at the requested path is reused unless `--overwrite` is set. For a multi-GPU batch, launch the script with `torchrun --standalone --nproc-per-node=2 scripts/infer_base_av.py` and pass the same arguments.
 

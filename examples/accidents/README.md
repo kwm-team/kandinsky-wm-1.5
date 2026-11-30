@@ -1,6 +1,6 @@
 # Base AV accident examples
 
-The three dashcam clips in the main gallery use seed 1137. Each clip runs for five seconds at 24 fps. The MP4s are the 1728×1152 super-resolution renders. [SHA-256 checksums](dashcam-checksums.csv)
+Each input PNG is the first frame of the corresponding MP4. The three dashcam clips run for five seconds at 24 fps and are upscaled to 1728×1152. [SHA-256 checksums](dashcam-checksums.csv)
 
 | Scene | Inputs | Video |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ SCENE=van-and-suv-at-dusk
 INPUT="examples/accidents/$SCENE"
 python scripts/infer_base_av.py --mode i2v --model-dir weights/base-av \
   --image "$INPUT/reference.png" --prompt "$(cat "$INPUT/prompt.txt")" \
-  --seed 1137 --output "outputs/$SCENE.mp4"
+  --output "outputs/$SCENE.mp4"
 ```
 
 ## PAI-Bench-G accident examples
