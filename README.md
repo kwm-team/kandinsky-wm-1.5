@@ -50,7 +50,7 @@ Each example includes its conditioning frame and generation prompt.
 
 Base AV renders from CAViAR dashcam frames, generated with seed 1137. [Input frames, prompts and generation command](examples/accidents/README.md)
 
-| 00776 · Van and oncoming SUV at dusk | 00832 · SUV clips a pickup on the freeway | 00982 · Sideswipe on a curve at night |
+| Van and oncoming SUV at dusk | SUV clips a pickup on the freeway |  Sideswipe on a curve at night |
 | --- | --- | --- |
 | [![An oncoming SUV passes close to a white van at dusk](examples/accidents/caviar-00776/video.webp)](examples/accidents/caviar-00776/00776__1137.mp4) | [![A green SUV hits the right rear of a white pickup](examples/accidents/caviar-00832/video.webp)](examples/accidents/caviar-00832/00832__1137.mp4) | [![Two cars sideswipe on a lit curve at night](examples/accidents/caviar-00982/video.webp)](examples/accidents/caviar-00982/00982__1137.mp4) |
 
