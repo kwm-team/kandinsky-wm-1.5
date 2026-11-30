@@ -1,6 +1,26 @@
 # Base AV accident examples
 
-These looping WebPs use super-resolution renders from the Base AV checkpoint. The gallery shows selected cases from the benchmark's eight-scene accident subset. The input frame and original English prompt are included for each render. [PAI-Bench-G dataset](https://huggingface.co/datasets/shi-labs/physical-ai-bench-generation) · [Benchmark recipe](../../docs/benchmark.md)
+The three CAViAR clips in the main gallery use seed 1137. Each clip runs for five seconds at 24 fps. The MP4s are the 1728×1152 super-resolution renders.
+
+| CAViAR ID | Scene | Inputs | Video |
+| --- | --- | --- | --- |
+| `00776` | Van and oncoming SUV at dusk | [Frame](caviar-00776/reference.png) · [Prompt](caviar-00776/prompt.txt) | [WebP](caviar-00776/video.webp) · [MP4](caviar-00776/00776__1137.mp4) |
+| `00832` | SUV clips a pickup on the freeway | [Frame](caviar-00832/reference.png) · [Prompt](caviar-00832/prompt.txt) | [WebP](caviar-00832/video.webp) · [MP4](caviar-00832/00832__1137.mp4) |
+| `00982` | Sideswipe on a curve at night | [Frame](caviar-00982/reference.png) · [Prompt](caviar-00982/prompt.txt) | [WebP](caviar-00982/video.webp) · [MP4](caviar-00982/00982__1137.mp4) |
+
+To generate a native-resolution clip, run this command from the repository root with the Base AV environment and weights installed. Set `ID` to any of the three scene IDs above.
+
+```bash
+ID=00776
+SCENE="examples/accidents/caviar-$ID"
+python scripts/infer_base_av.py --mode i2v --model-dir weights/base-av \
+  --image "$SCENE/reference.png" --prompt "$(cat "$SCENE/prompt.txt")" \
+  --seed 1137 --output "outputs/${ID}__1137.mp4"
+```
+
+## PAI-Bench-G accident examples
+
+These additional examples come from the benchmark's eight-scene accident subset. [PAI-Bench-G dataset](https://huggingface.co/datasets/shi-labs/physical-ai-bench-generation) · [Benchmark recipe](../../docs/benchmark.md)
 
 | Scene | Benchmark ID | Inputs | Video |
 | --- | --- | --- | --- |

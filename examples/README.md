@@ -10,7 +10,7 @@
 | `ar/long-drive/` | [Long autoregressive driving example](../README.md#autoregressive-continuation) |
 | `f2lf/` | F2LF quickstart inputs and a three-path showcase with its own calibrated references and captions |
 | `base-av/` | Animated Base AV clips, conditioning frames and exact prompts |
-| `accidents/` | PAI-Bench-G collision clips, conditioning frames and exact prompts |
+| [`accidents/`](accidents/README.md) | CAViAR and PAI-Bench-G collision clips, conditioning frames and prompts |
 | `ucpe/` | Four animated UCPE clips |
 
 Each trajectory is a standalone JSON file. `camera_to_world` contains one homogeneous 4×4 transform per RGB frame index. Camera axes follow OpenCV conventions with x right, y down and z forward. World coordinates in these examples use the first camera as their origin and are measured in metres. The translation is the fourth column and the 3×3 rotation maps camera axes into world axes. `intrinsics` gives the pinhole matrix in pixels at the declared `image_size`, ordered as width and height. `fps` gives the sampling rate of `frame_indices`. The files use a shared intrinsics matrix for every pose.

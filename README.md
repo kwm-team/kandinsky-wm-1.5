@@ -48,11 +48,11 @@ Each example includes its conditioning frame and generation prompt.
 
 ### Accident scenes
 
-Base AV renders from the PAI-Bench-G accident subset. [Input frames, prompts and generation commands](examples/accidents/README.md)
+Base AV renders from CAViAR dashcam frames, generated with seed 1137. [Input frames, prompts and generation command](examples/accidents/README.md)
 
-| Intersection rollover | Highway trailer collision | Pickup and SUV collision |
+| 00776 · Van and oncoming SUV at dusk | 00832 · SUV clips a pickup on the freeway | 00982 · Sideswipe on a curve at night |
 | --- | --- | --- |
-| [![Intersection rollover](examples/accidents/intersection-rollover/video.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/accidents/intersection-rollover.mp4) | [![Highway trailer collision](examples/accidents/highway-trailer-collision/video.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/accidents/highway-trailer-collision.mp4) | [![Pickup and SUV collision](examples/accidents/pickup-and-suv/video.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/accidents/pickup-and-suv.mp4) |
+| [![An oncoming SUV passes close to a white van at dusk](examples/accidents/caviar-00776/video.webp)](examples/accidents/caviar-00776/00776__1137.mp4) | [![A green SUV hits the right rear of a white pickup](examples/accidents/caviar-00832/video.webp)](examples/accidents/caviar-00832/00832__1137.mp4) | [![Two cars sideswipe on a lit curve at night](examples/accidents/caviar-00982/video.webp)](examples/accidents/caviar-00982/00982__1137.mp4) |
 
 ### Temporal text · motorcycle entry
 

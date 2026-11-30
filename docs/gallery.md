@@ -2,9 +2,11 @@
 
 Run the commands from the repository root. Install the environment for each model and download its weight bundle. The native clips are 768×512 at 24 fps. Super-resolution is applied in a separate pass, preserving each clip's frame count and frame rate. [Weight bundles](weights.md)
 
-## Base AV and accidents
+## Base AV and accident scenes
 
-The seven clips use their PAI-Bench-G conditioning images and English prompts, 120 frames, seed 42, 50 Euler schedule points, shift 5 and guidance 5. The gallery batch uses eight H100 ranks. [Base AV setup](../src/base_av/README.md) · [Benchmark protocol](benchmark.md)
+The three CAViAR accident scenes in the main README use seed 1137. Each entry includes the conditioning image, prompt and upscaled MP4. [CAViAR clips and generation command](../examples/accidents/README.md)
+
+The seven PAI-Bench-G clips below use their benchmark conditioning images and English prompts, 120 frames, seed 42, 50 Euler schedule points, shift 5 and guidance 5. The gallery batch uses eight H100 ranks. [Base AV setup](../src/base_av/README.md) · [Benchmark protocol](benchmark.md)
 
 ```bash
 mkdir -p outputs/gallery
@@ -62,7 +64,7 @@ All three H100 renders matched the original sampled latents and the MP4s from th
 
 ## Video super-resolution
 
-The gallery uses a pinned public Kandinsky 6 VSR 2.0 checkpoint on the newly generated native MP4s. It combines a 1.125× pre-resize with a learned 2× latent upscaler and two denoiser evaluations per tile. A 120-frame clip repeats the final frame for the VAE's 121-frame input grid and trims that frame after upscaling. The output is 1728×1152, with the original frame count and timestamps. [VSR 2.0 weights](https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/tree/36929c88a2cecc6d436444def27a89c8af0a37e6)
+The Hugging Face gallery MP4s use a pinned public Kandinsky 6 VSR 2.0 checkpoint. It combines a 1.125× pre-resize with a learned 2× latent upscaler and two denoiser evaluations per tile. A 120-frame clip repeats the final frame for the VAE's 121-frame input grid and trims that frame after upscaling. The output is 1728×1152, with the original frame count and timestamps. [VSR 2.0 weights](https://huggingface.co/kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/tree/36929c88a2cecc6d436444def27a89c8af0a37e6)
 
 For the SR pass, use seed 42 with the pinned VSR 2.0 weights and the [Base AV / F2LF environment](../src/base_av/README.md#environment). The MP4s linked from the main gallery contain the upscaled outputs.
 
@@ -75,4 +77,4 @@ FFMPEG=$(python -c 'from imageio_ffmpeg import get_ffmpeg_exe; print(get_ffmpeg_
   -c:v libwebp_anim -preset picture -quality 95 -compression_level 6 -loop 0 "$PREVIEW_WEBP"
 ```
 
-The published checksums cover all 18 native MP4s, upscaled MP4s and WebP previews. [Gallery checksums](gallery-checksums.csv)
+The manifest lists checksums for each native MP4, upscaled MP4 and WebP preview. The three CAViAR MP4 paths are relative to the repository root. [Gallery checksums](gallery-checksums.csv)
