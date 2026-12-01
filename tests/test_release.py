@@ -1,6 +1,5 @@
 from contextlib import redirect_stdout
 import hashlib
-import errno
 import fnmatch
 from io import StringIO
 import json
@@ -85,16 +84,16 @@ class BundleTests(unittest.TestCase):
         bundle = inspect_bundle(self.root, expected_model="multireference", verify=True)
         self.assertEqual(bundle.model, "multireference")
 
-    def legacy_multireference_hub(self):
-        self.manifest(model="f2lf")
-        source = self.root / "f2lf"
+    def legacy_multireference_hub(self, *, prefix="f2lf", model="f2lf"):
+        self.manifest(model=model)
+        source = self.root / prefix
         source.mkdir()
         (self.root / "bundle.json").rename(source / "bundle.json")
         self.asset.parent.rename(source / "transformer")
-        cache = self.root / "hub-cache"
         files = [path for path in source.rglob("*") if path.is_file()]
 
         def download(**options):
+            cache = Path(options.get("local_dir", self.root / "hub-cache"))
             for path in files:
                 relative = path.relative_to(self.root).as_posix()
                 if any(fnmatch.fnmatchcase(relative, pattern) for pattern in options["allow_patterns"]):
@@ -119,7 +118,8 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(inspect_bundle(target, expected_model="multireference", verify=True).model, "multireference")
         self.assertFalse((output / "f2lf").exists())
         self.assertEqual(sorted(path.name for path in target.iterdir()), ["bundle.json", "transformer"])
-        shutil.rmtree(self.root / "hub-cache")
+        if (self.root / "hub-cache").exists():
+            shutil.rmtree(self.root / "hub-cache")
         inspect_bundle(target, expected_model="multireference", verify=True)
 
     def test_multireference_fetch_rejects_corrupt_hub_payload_before_installing(self):
@@ -131,26 +131,76 @@ class BundleTests(unittest.TestCase):
                 fetch("kandinskylab/Kandinsky-WM-1.5-AV", "4d0011bb8650201985e51d39b2a1d75240ab37b5", output, model="multireference")
         self.assertFalse((output / "multireference").exists())
 
-    def test_multireference_fetch_can_copy_across_filesystems(self):
+    def test_multireference_installed_files_do_not_share_writable_hub_data(self):
         hub = self.legacy_multireference_hub()
         output = self.root / "weights"
         with patch.dict(sys.modules, {"huggingface_hub": hub}), redirect_stdout(StringIO()):
-            with patch("os.link", side_effect=OSError(errno.EXDEV, "cross-device link")):
-                fetch("kandinskylab/Kandinsky-WM-1.5-AV", "4d0011bb8650201985e51d39b2a1d75240ab37b5", output, model="multireference")
+            fetch("kandinskylab/Kandinsky-WM-1.5-AV", "4d0011bb8650201985e51d39b2a1d75240ab37b5", output, model="multireference")
         target = output / "multireference"
+        (target / self.relpath).write_bytes(b"changed")
+        self.assertEqual((self.root / "f2lf" / self.relpath).read_bytes(), self.payload)
+        cached = self.root / "hub-cache/f2lf" / self.relpath
+        if cached.exists():
+            self.assertEqual(cached.read_bytes(), self.payload)
+        with patch.dict(sys.modules, {"huggingface_hub": hub}), redirect_stdout(StringIO()):
+            fetch("kandinskylab/Kandinsky-WM-1.5-AV", "4d0011bb8650201985e51d39b2a1d75240ab37b5", output, model="multireference")
+        self.assertEqual((target / self.relpath).read_bytes(), self.payload)
+
+    def test_multireference_failed_publication_restores_a_working_installation(self):
+        hub = self.legacy_multireference_hub()
+        output = self.root / "weights"
+        args = ("kandinskylab/Kandinsky-WM-1.5-AV", "4d0011bb8650201985e51d39b2a1d75240ab37b5", output)
+        with patch.dict(sys.modules, {"huggingface_hub": hub}), redirect_stdout(StringIO()):
+            fetch(*args, model="multireference")
+        target = output / "multireference"
+        old_manifest = (target / "bundle.json").read_bytes()
+        source = self.root / "f2lf"
+        (source / self.relpath).write_bytes(b"updated")
+        document = json.loads((source / "bundle.json").read_text())
+        document["files"][self.relpath]["sha256"] = hashlib.sha256(b"updated").hexdigest()
+        (source / "bundle.json").write_text(json.dumps(document))
+        import os
+        rename, replace = os.rename, os.replace
+        failed = [False]
+
+        def fail_publication(a, b, *extra, **kwargs):
+            if not failed[0] and Path(b) in (target, target / "bundle.json"):
+                failed[0] = True
+                raise OSError("injected publication failure")
+            operation = replace if Path(b) == target / "bundle.json" else rename
+            return operation(a, b, *extra, **kwargs)
+
+        with patch.dict(sys.modules, {"huggingface_hub": hub}), redirect_stdout(StringIO()):
+            with patch("os.rename", side_effect=fail_publication), patch("os.replace", side_effect=fail_publication):
+                with self.assertRaisesRegex(OSError, "injected publication failure"):
+                    fetch(*args, model="multireference")
+        self.assertTrue(failed[0])
+        self.assertEqual((target / "bundle.json").read_bytes(), old_manifest)
         self.assertEqual((target / self.relpath).read_bytes(), self.payload)
         inspect_bundle(target, expected_model="multireference", verify=True)
-        self.assertFalse(any(path.name.endswith(".tmp") for path in target.rglob("*")))
+
+    def test_multireference_corrupt_canonical_download_preserves_previous_installation(self):
+        hub = self.legacy_multireference_hub(prefix="multireference", model="multireference")
+        output = self.root / "weights"
+        target = output / "multireference"
+        shutil.copytree(self.root / "multireference", target)
+        (self.root / "multireference" / self.relpath).write_bytes(b"WEIGHTS")
+        manifest_path = self.root / "multireference/bundle.json"
+        document = json.loads(manifest_path.read_text())
+        document["files"][self.relpath]["sha256"] = hashlib.sha256(b"updated").hexdigest()
+        manifest_path.write_text(json.dumps(document))
+        with patch.dict(sys.modules, {"huggingface_hub": hub}), redirect_stdout(StringIO()):
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                fetch("example/new-release", "a" * 40, output, model="multireference")
+        self.assertEqual((target / self.relpath).read_bytes(), self.payload)
+        inspect_bundle(target, expected_model="multireference", verify=True)
 
     def test_multireference_fetch_reads_a_canonical_subfolder_in_new_releases(self):
-        self.manifest(model="multireference")
-        target = self.root / "multireference"
-        target.mkdir()
-        (self.root / "bundle.json").rename(target / "bundle.json")
-        self.asset.parent.rename(target / "transformer")
-        hub = SimpleNamespace(snapshot_download=lambda **options: str(self.root))
+        hub = self.legacy_multireference_hub(prefix="multireference", model="multireference")
+        output = self.root / "weights"
+        target = output / "multireference"
         with patch.dict(sys.modules, {"huggingface_hub": hub}), redirect_stdout(StringIO()):
-            fetch("example/new-release", "a" * 40, self.root, model="multireference")
+            fetch("example/new-release", "a" * 40, output, model="multireference")
         self.assertEqual(inspect_bundle(target, expected_model="multireference", verify=True).model, "multireference")
 
     def test_fetch_uses_the_same_pinned_revision_for_manifest_and_payload(self):
