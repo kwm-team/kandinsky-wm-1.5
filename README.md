@@ -25,8 +25,8 @@ The four checkpoints are stored in one Hugging Face repository. Each has its own
 
 | Checkpoint | Generation mode | Quickstart |
 | --- | --- | --- |
-| [**Base AV**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/base-av) | Image-to-video and video continuation with text or timed prompts | [Base AV](src/base_av/README.md) |
-| [**UCPE**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ucpe) | Text, image or video conditioning with a calibrated camera trajectory | [UCPE](src/ucpe/README.md) |
+| [**Base AV**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/31d256c33787729408a534d03b89d79f0254f09a/base-av) | Image-to-video and video continuation with text or timed prompts | [Base AV](src/base_av/README.md) |
+| [**UCPE**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/31d256c33787729408a534d03b89d79f0254f09a/ucpe) | Text, image or video conditioning with a calibrated camera trajectory | [UCPE](src/ucpe/README.md) |
 | [**AR**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ar) | Autoregressive continuation with a calibrated camera trajectory or live steering | [AR](src/ar/README.md) · [Keyboard demo](src/ar/README.md#drive-with-the-keyboard) |
 | [**Multireference**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/f2lf) | Multireference generation along a calibrated camera path | [Multireference](src/multireference/README.md) |
 
@@ -38,49 +38,140 @@ The four checkpoints are stored in one Hugging Face repository. Each has its own
 
 Each example includes its conditioning frame and generation prompt.
 
-| Intersection collision | Driving in rain at night |
-| --- | --- |
-| [![Intersection collision](examples/base-av/intersection-collision/preview.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/intersection-collision.mp4) | [![Rainy night](examples/base-av/rainy-night/preview.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/rainy-night.mp4) |
-| [Input frame](examples/base-av/intersection-collision/reference.jpg) · [Prompt](examples/base-av/intersection-collision/prompt.txt) | [Input frame](examples/base-av/rainy-night/reference.jpg) · [Prompt](examples/base-av/rainy-night/prompt.txt) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Intersection collision</th>
+      <th width="50%">Driving in rain at night</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/intersection-collision.mp4"><img src="examples/base-av/intersection-collision/preview.webp" alt="Intersection collision" width="480"></a></td>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/rainy-night.mp4"><img src="examples/base-av/rainy-night/preview.webp" alt="Rainy night" width="480"></a></td>
+    </tr>
+    <tr>
+      <td><a href="examples/base-av/intersection-collision/reference.jpg">Input frame</a> · <a href="examples/base-av/intersection-collision/prompt.txt">Prompt</a></td>
+      <td><a href="examples/base-av/rainy-night/reference.jpg">Input frame</a> · <a href="examples/base-av/rainy-night/prompt.txt">Prompt</a></td>
+    </tr>
+  </tbody>
+</table>
 
-| Motorcycle overtake | Opening car door |
-| --- | --- |
-| [![Motorcycle overtake](examples/base-av/motorcycle-overtake/preview.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/motorcycle-overtake.mp4) | [![Opening car door](examples/base-av/opening-car-door/preview.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/opening-car-door.mp4) |
-| [Input frame](examples/base-av/motorcycle-overtake/reference.jpg) · [Prompt](examples/base-av/motorcycle-overtake/prompt.txt) | [Input frame](examples/base-av/opening-car-door/reference.jpg) · [Prompt](examples/base-av/opening-car-door/prompt.txt) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Motorcycle overtake</th>
+      <th width="50%">Opening car door</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/motorcycle-overtake.mp4"><img src="examples/base-av/motorcycle-overtake/preview.webp" alt="Motorcycle overtake" width="480"></a></td>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/opening-car-door.mp4"><img src="examples/base-av/opening-car-door/preview.webp" alt="Opening car door" width="480"></a></td>
+    </tr>
+    <tr>
+      <td><a href="examples/base-av/motorcycle-overtake/reference.jpg">Input frame</a> · <a href="examples/base-av/motorcycle-overtake/prompt.txt">Prompt</a></td>
+      <td><a href="examples/base-av/opening-car-door/reference.jpg">Input frame</a> · <a href="examples/base-av/opening-car-door/prompt.txt">Prompt</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Accident scenes
 
 Three dashcam scenes rendered with Base AV. [First frames, prompts and generation command](examples/accidents/README.md)
 
-| Van and oncoming SUV at dusk | SUV clips a pickup on the freeway |  Sideswipe on a curve at night |
-| --- | --- | --- |
-| [![An oncoming SUV passes close to a white van at dusk](examples/accidents/van-and-suv-at-dusk/video.webp)](examples/accidents/van-and-suv-at-dusk/video.mp4) | [![A green SUV hits the right rear of a white pickup](examples/accidents/freeway-pickup-collision/video.webp)](examples/accidents/freeway-pickup-collision/video.mp4) | [![Two cars sideswipe on a lit curve at night](examples/accidents/nighttime-sideswipe/video.webp)](examples/accidents/nighttime-sideswipe/video.mp4) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="33.333%">Van and oncoming SUV at dusk</th>
+      <th width="33.333%">SUV clips a pickup on the freeway</th>
+      <th width="33.333%">Sideswipe on a curve at night</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="33.333%" valign="top"><a href="examples/accidents/van-and-suv-at-dusk/video.mp4"><img src="examples/accidents/van-and-suv-at-dusk/video.webp" alt="An oncoming SUV passes close to a white van at dusk" width="480"></a></td>
+      <td width="33.333%" valign="top"><a href="examples/accidents/freeway-pickup-collision/video.mp4"><img src="examples/accidents/freeway-pickup-collision/video.webp" alt="A green SUV hits the right rear of a white pickup" width="480"></a></td>
+      <td width="33.333%" valign="top"><a href="examples/accidents/nighttime-sideswipe/video.mp4"><img src="examples/accidents/nighttime-sideswipe/video.webp" alt="Two cars sideswipe on a lit curve at night" width="480"></a></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Temporal text · motorcycle entry
 
 Four Base AV runs use the same image and seed. The prompt schedules move the rider's entry through the clip. The times below label the requested entry windows. [Prompts and reproduction command](examples/base-av/temporal-motorcycle/README.md)
 
-| Prompted at 0.5 s | Prompted at 1.5 s |
-| --- | --- |
-| [![Prompted motorcycle entry at 0.5 seconds](examples/base-av/temporal-motorcycle/entry-0.5s.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-0.5s.mp4) | [![Prompted motorcycle entry at 1.5 seconds](examples/base-av/temporal-motorcycle/entry-1.5s.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-1.5s.mp4) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Prompted at 0.5 s</th>
+      <th width="50%">Prompted at 1.5 s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-0.5s.mp4"><img src="examples/base-av/temporal-motorcycle/entry-0.5s.webp" alt="Prompted motorcycle entry at 0.5 seconds" width="480"></a></td>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-1.5s.mp4"><img src="examples/base-av/temporal-motorcycle/entry-1.5s.webp" alt="Prompted motorcycle entry at 1.5 seconds" width="480"></a></td>
+    </tr>
+  </tbody>
+</table>
 
-| Prompted at 2.5 s | Prompted at 3.5 s |
-| --- | --- |
-| [![Prompted motorcycle entry at 2.5 seconds](examples/base-av/temporal-motorcycle/entry-2.5s.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-2.5s.mp4) | [![Prompted motorcycle entry at 3.5 seconds](examples/base-av/temporal-motorcycle/entry-3.5s.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-3.5s.mp4) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Prompted at 2.5 s</th>
+      <th width="50%">Prompted at 3.5 s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-2.5s.mp4"><img src="examples/base-av/temporal-motorcycle/entry-2.5s.webp" alt="Prompted motorcycle entry at 2.5 seconds" width="480"></a></td>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/base-av/temporal-motorcycle/entry-3.5s.mp4"><img src="examples/base-av/temporal-motorcycle/entry-3.5s.webp" alt="Prompted motorcycle entry at 3.5 seconds" width="480"></a></td>
+    </tr>
+  </tbody>
+</table>
 
 ### UCPE camera control
 
 Four continuations share a reference frame, prompt and seed. [Shared reference frame](examples/reference.jpg) · [Shared prompt](examples/prompt.txt)
 
-| Left turn | Right turn |
-| --- | --- |
-| [![Left turn](examples/ucpe/left.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/left.mp4) | [![Right turn](examples/ucpe/right.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/right.mp4) |
-| [Trajectory](examples/left.json) | [Trajectory](examples/right.json) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Left turn</th>
+      <th width="50%">Right turn</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/left.mp4"><img src="examples/ucpe/left.webp" alt="Left turn" width="480"></a></td>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/right.mp4"><img src="examples/ucpe/right.webp" alt="Right turn" width="480"></a></td>
+    </tr>
+    <tr>
+      <td><a href="examples/left.json">Trajectory</a></td>
+      <td><a href="examples/right.json">Trajectory</a></td>
+    </tr>
+  </tbody>
+</table>
 
-| Straight ahead | Stationary camera |
-| --- | --- |
-| [![Straight ahead](examples/ucpe/straight.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/straight.mp4) | [![Stationary camera](examples/ucpe/stationary.webp)](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/stationary.mp4) |
-| [Trajectory](examples/straight.json) | [Trajectory](examples/stationary.json) |
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Straight ahead</th>
+      <th width="50%">Stationary camera</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/straight.mp4"><img src="examples/ucpe/straight.webp" alt="Straight ahead" width="480"></a></td>
+      <td width="50%" valign="top"><a href="https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/ucpe/stationary.mp4"><img src="examples/ucpe/stationary.webp" alt="Stationary camera" width="480"></a></td>
+    </tr>
+    <tr>
+      <td><a href="examples/straight.json">Trajectory</a></td>
+      <td><a href="examples/stationary.json">Trajectory</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Autoregressive continuation
 
@@ -113,14 +204,14 @@ The Qwen scores share an evaluator and question set. Generation settings and pro
 
 Install `uv` and run from the repository root on Linux x86-64. Use Python 3.12 and the CUDA 12.8 toolkit for the GPU quickstarts. The dependency sets are locked in `uv.lock`. Use `base-av-multireference` for Base AV or Multireference, or `ucpe-ar` for UCPE or AR. Each quickstart gives the matching FlashAttention build command. [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
 
-Set up the Base AV environment and download its weights at the pinned release revision. Use `--model ucpe`, `--model ar` or `--model multireference` to download another bundle.
+Set up the Base AV environment and download its weights at the pinned release revision. Use `--model ucpe` at the same revision. The AR and Multireference quickstarts specify their own revisions.
 
 ```bash
 uv sync --locked --python 3.12 --extra hub --extra base-av-multireference --group flash-build
 MAX_JOBS=4 uv pip install --no-build-isolation flash-attn==2.7.4.post1
 source .venv/bin/activate
 python scripts/weights.py fetch --repo-id kandinskylab/Kandinsky-WM-1.5-AV \
-  --revision 4d0011bb8650201985e51d39b2a1d75240ab37b5 \
+  --revision 31d256c33787729408a534d03b89d79f0254f09a \
   --model base-av --output weights
 ```
 
