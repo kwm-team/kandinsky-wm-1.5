@@ -175,7 +175,7 @@ Four continuations share a reference frame, prompt and seed. [Shared reference f
 
 ### Autoregressive continuation
 
-Long driving sequences generated with the AR checkpoint. The left preview shows a drive at 10× speed. The right preview shows prompt-driven effects from a 12× recording. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
+Long driving sequences generated with the AR checkpoint. Both previews play at 10× speed. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
 
 <table width="100%">
   <thead>
