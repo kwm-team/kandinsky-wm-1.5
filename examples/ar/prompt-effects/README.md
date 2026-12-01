@@ -1,7 +1,6 @@
 # AR driving prompts
 
-The keyboard demo uses the 42 featured effects from the AIJ stand. Choose any
-effect in **Driving prompts**, assign it to a shortcut, or enable **Random effects**
+The keyboard demo includes 42 preset effects. Choose any effect in **Driving prompts**, assign it to a shortcut, or enable **Random effects**
 to sample the same pool. Each action is appended to the start image's driving
 caption for about five seconds of generated video.
 

@@ -1,10 +1,10 @@
-"""Exact doubled visibility ported from the successful TF4200 line."""
+"""Block-causal visibility for standard and doubled latent layouts."""
 import torch
 from .attention import attention as _span_attention
 
 def latent_chunk_sizes(planes, chunk):
     """Split video latent planes into autoregressive chunks; first chunk absorbs the
-    remainder (latent 0 = one RGB frame, later latents = four). Ported from carla-swm."""
+    remainder (latent 0 = one RGB frame, later latents = four)."""
     if chunk <= 0 or chunk > planes:
         raise ValueError(f"Chunk of {chunk} latents does not fit {planes} planes")
     remainder = planes % chunk
@@ -40,14 +40,12 @@ def doubled_causal_attention(query, key, value, prefix, sizes, backend="sdpa", m
 
     A noisy chunk attends to the prefix, to the *restored* (odd) chunks before it, and to
     itself -- never to another noisy chunk (inference never provides a noisy copy of an
-    earlier chunk). Same rule as s2v `tf_structural_doc` / carla-swm doubled_causal_attention:
-    self within each duplicated chunk, ORed with a causal mask over the odd (restored) keys.
+    earlier chunk).
     Keys are gathered because the visible set is non-contiguous. `sizes` = per-span token
     counts (even count: noisy/restored interleaved), summing to total-prefix.
 
-    `memory` = сколько ПРЕДЫДУЩИХ чанков видно (None/0 — все, как было). Окно режет только
-    видимость: rope остаётся абсолютным, префикс (anchor) виден всегда. Нужен, чтобы обучение
-    совпадало с инференсом, который идёт скользящим окном с выселением."""
+    `memory` limits visible history to the previous chunks in a sliding window.
+    None and zero allow the full history. Token positions remain unchanged."""
     if len(sizes) % 2:
         raise ValueError(f"A doubled sequence needs an even span count, got {len(sizes)}")
     total = query.shape[2]
@@ -68,8 +66,7 @@ def doubled_causal_attention(query, key, value, prefix, sizes, backend="sdpa", m
         # directly makes lo even for a restored query and leaks noisy history.
         lo = 1 if not memory else max(1, 2 * (index // 2 - int(memory)) + 1)
         context = [torch.arange(starts[e], starts[e] + sizes[e], device=device) for e in range(lo, index, 2)]
-        # anchor (prefix) is also evicted once `memory` chunks precede this one (carla evicts the
-        # start image too): chunk index//2 keeps the anchor only while it is inside the window.
+        # The anchor leaves the window once `memory` chunks precede the query.
         inc_head = bool(prefix) and (not memory or (index // 2) < int(memory))
         head_part = [head] if inc_head else []
         visible = torch.cat([*head_part, *context, own]) if (context or inc_head) else own

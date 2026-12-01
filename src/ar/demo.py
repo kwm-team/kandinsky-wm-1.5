@@ -15,7 +15,7 @@ import time
 from .demo_control import Drive, Layout, center_crop, local_device_index, read_rgb, resize_intrinsics, write_rgb
 
 
-_KUTUZOVSKY = Path(__file__).resolve().parents[2] / "examples/ar/kutuzovsky"
+_DEFAULT_START = Path(__file__).resolve().parents[2] / "examples/ar/start-frame"
 
 
 def parse_args(argv=None):
@@ -60,15 +60,15 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if (args.image is None) != (args.calibration is None):
         parser.error("--image and --calibration must be supplied together")
-    args.kutuzovsky = args.image is None
-    if args.kutuzovsky:
-        args.image = _KUTUZOVSKY / "reference.jpg"
-        args.calibration = _KUTUZOVSKY / "calibration.json"
+    args.default_start = args.image is None
+    if args.default_start:
+        args.image = _DEFAULT_START / "reference.jpg"
+        args.calibration = _DEFAULT_START / "calibration.json"
         args.world_up = args.world_up or (0, 0, 1)
     if args.prompt is None and args.prompt_file is None and args.text_features is None:
-        if not args.kutuzovsky:
+        if not args.default_start:
             parser.error("A custom start requires --prompt, --prompt-file or --text-features")
-        args.prompt_file = _KUTUZOVSKY / "prompt.txt"
+        args.prompt_file = _DEFAULT_START / "prompt.txt"
     if args.realtime:
         if args.backend != "flash3" or args.vae_device not in (None, 7) or args.sr_config is not None:
             parser.error("--realtime requires FlashAttention 3, TurboVAE on GPU 7 and live SR off")
@@ -391,8 +391,7 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
     try:
         browser_context = nullcontext(None) if benchmark else Browser(
             args.host, args.port, width=image.width, height=image.height, final_gan=args.final_gan,
-            motion=drive.motion, start_label="Kutuzovsky (P2)" if args.kutuzovsky else "Launch image",
-            prompts=encode is not None,
+            motion=drive.motion, prompts=encode is not None,
         )
         with (
             browser_context as browser,

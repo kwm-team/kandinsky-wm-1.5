@@ -53,14 +53,12 @@ class Input:
 
 
 class Browser:
-    def __init__(self, host, port, *, width, height, final_gan, motion=Motion(),
-                 start_label="Launch image", prompts=False):
+    def __init__(self, host, port, *, width, height, final_gan, motion=Motion(), prompts=False):
         self.condition = Condition()
         self.running = False
         self.received = 0.0
         self.input = Input(motion=motion)
         self.defaults = motion
-        self.start_label = start_label
         self.prompts = prompts
         self.prompt_pending = None
         self.prompt_active = None
@@ -240,7 +238,6 @@ class Browser:
 
     def settings(self):
         return dict(
-            start=self.start_label,
             prompts=PRESETS if self.prompts else [],
             prompt_max_length=MAX_PROMPT_LENGTH,
             default_bindings=DEFAULT_BINDINGS,

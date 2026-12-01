@@ -77,7 +77,7 @@ def load_text_encoder(args, device):
 def encode_caption(encoder, caption):
     import torch
 
-    # Match the stand encoder's FP32 CLIP and FP16 feature cache.
+    # Encode CLIP in FP32 and round features to FP16 before restoring FP32.
     precision = torch.get_float32_matmul_precision()
     torch.set_float32_matmul_precision("highest")
     try:

@@ -1,4 +1,4 @@
-"""Compile the stand's precision-preserving DiT pointwise operations."""
+"""Compile precision-preserving DiT pointwise operations."""
 
 from functools import lru_cache
 

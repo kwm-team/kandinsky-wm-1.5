@@ -71,7 +71,7 @@ kbd[data-held="true"]{background:var(--green);color:#182112;border-color:var(--g
   <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
 </div>
 <div class="settings">
-  <label for="start">Starting image <select id="start" disabled></select></label>
+  <label for="start">Starting image <select id="start" disabled><option>Start frame</option></select></label>
   <label for="limit">Speed limit <input id="limit" type="range" min="20" max="200" value="30"><output id="limit-value">30 km/h</output></label>
   <label><input id="show-controls" type="checkbox" checked> Show controls</label>
 </div>
@@ -147,9 +147,7 @@ async function sendInput() {
   }
 }
 function mountSettings(data) {
-  const start = byId("start");
-  start.add(new Option(data.start, data.start, true, true));
-  start.disabled = false;
+  byId("start").disabled = false;
 
   const resetMotion = [];
   for (const entry of data.motion) {

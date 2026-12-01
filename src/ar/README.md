@@ -19,10 +19,8 @@ Qwen caption encoding uses FlashAttention 2. Install the Hopper extension to use
 
 ## Drive with the keyboard
 
-The keyboard demo opens on Kutuzovsky (P2). The starting image picker shows
-the calibrated frame used for the drive. Driving uses the AIJ free-driving
-bicycle model at 120 Hz, sampled at 24 fps. The browser demo uses both AR transformers in the
-`--realtime` profile: the base model handles steps 1–7 and the GAN-tuned model
+The keyboard demo opens with a calibrated start frame. The `--realtime`
+profile uses both AR transformers: the base model handles steps 1–7 and the GAN-tuned model
 handles step 8.
 
 On the GPU host, complete [Install](#install). From the checkout, download the
@@ -70,7 +68,7 @@ The **Advanced** section adjusts maximum curvature and lateral acceleration.
 Changes apply at the next generation chunk. **Reset sensitivity** restores
 the launch defaults.
 
-Open **Driving prompts** to select any of the [42 AIJ effects](../../examples/ar/prompt-effects/README.md)
+Open **Driving prompts** to select any of the [42 preset effects](../../examples/ar/prompt-effects/README.md)
 and apply it during a drive. You can assign effects to keyboard shortcuts and
 edit their action text. Press **7** for Falling tree or **8** for Horse with the
 default bindings.

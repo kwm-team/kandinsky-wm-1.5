@@ -269,11 +269,11 @@ def test_single_timestep_packing_preserves_inputs_and_labels_optimized_layout():
     assert torch.equal(captured[0][1]["rf_time_idx"]["text"], captured[1][1]["rf_time_idx"]["text"])
 
 
-def test_default_kutuzovsky_start_keeps_the_calibrated_anchor():
+def test_default_start_frame_keeps_the_calibrated_anchor():
     from ar.trajectory import load_trajectory
 
     args = parse_args(["--weights", "ar"])
-    assert args.kutuzovsky and args.world_up == (0, 0, 1)
+    assert args.default_start and args.world_up == (0, 0, 1)
     trajectory = load_trajectory(args.calibration, startup_only=True)
     assert trajectory.camera_to_world.shape == (1, 4, 4)
     with Image.open(args.image) as image:
