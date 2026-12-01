@@ -6,11 +6,20 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from queue import Empty, Full, Queue
+from random import choice
 from threading import Condition, Thread
 import time
 
 from .demo_control import Motion
-from .demo_prompts import MAX_PROMPT_LENGTH, PRESETS, Prompt
+from .demo_prompts import (
+    DEFAULT_BINDINGS,
+    MAX_PROMPT_LENGTH,
+    MAX_RANDOM_INTERVAL,
+    MIN_RANDOM_INTERVAL,
+    PRESETS,
+    RANDOM_INTERVAL,
+    Prompt,
+)
 
 
 _PAGE = Path(__file__).with_name("demo.html")
@@ -56,6 +65,10 @@ class Browser:
         self.prompt_pending = None
         self.prompt_active = None
         self.prompt_error = None
+        self.random_enabled = prompts
+        self.random_interval = RANDOM_INTERVAL
+        self.next_random_at = None
+        self.last_random_id = None
         self.reset_requested = False
         self.epoch = 0
         self.warming = True
@@ -99,7 +112,7 @@ class Browser:
                         if type(reset) is not bool or type(limit) not in (int, float) or not 20 <= limit <= 200:
                             raise ValueError()
                         browser.update(keys, running, speed_limit=limit, reset=reset,
-                                       motion=data.get("motion", {}))
+                                       motion=data.get("motion", {}), random_effects=data.get("random_effects"))
                 except (ValueError, KeyError, TypeError, TimeoutError):
                     self.send_error(400)
                     return
@@ -185,17 +198,35 @@ class Browser:
         self.thread.join()
         self.player.join()
 
-    def update(self, keys, running, *, speed_limit=30., reset=False, motion=None):
+    def update(self, keys, running, *, speed_limit=30., reset=False, motion=None, random_effects=None):
         keys = frozenset(keys)
         if not keys <= _KEYS:
             raise ValueError("Unknown keyboard action")
         motion = motion_settings(motion, self.defaults) if motion is not None else self.defaults
+        if random_effects is not None:
+            if not isinstance(random_effects, dict):
+                raise ValueError("Invalid random settings")
+            enabled, interval = random_effects.get("enabled"), random_effects.get("interval")
+            if (type(enabled) is not bool or type(interval) is not int
+                    or not MIN_RANDOM_INTERVAL <= interval <= MAX_RANDOM_INTERVAL):
+                raise ValueError("Invalid random settings")
         with self.condition:
+            now = time.monotonic()
+            was_playing = self.running and now - self.received < .75
+            changed = False
+            if random_effects is not None:
+                enabled = self.prompts and enabled
+                changed = (enabled, interval) != (self.random_enabled, self.random_interval)
+                self.random_enabled, self.random_interval = enabled, interval
             self.input = replace(self.input, keys=keys, speed_limit=speed_limit, motion=motion,
                                  prompt=None if reset else self.input.prompt)
             self.reset_requested |= reset
             self.running = running and not self.reset_requested and not self.warming
-            self.received = time.monotonic()
+            if not self.running or not self.random_enabled:
+                self.next_random_at = None
+            elif not was_playing or changed:
+                self.next_random_at = now + self.random_interval
+            self.received = now
             self.condition.notify_all()
 
     def status(self):
@@ -212,6 +243,9 @@ class Browser:
             start=self.start_label,
             prompts=PRESETS if self.prompts else [],
             prompt_max_length=MAX_PROMPT_LENGTH,
+            default_bindings=DEFAULT_BINDINGS,
+            random_effects=dict(enabled=self.prompts, interval=RANDOM_INTERVAL,
+                                min=MIN_RANDOM_INTERVAL, max=MAX_RANDOM_INTERVAL),
             motion=[dict(name=name, label=label, min=low, max=high, step=step,
                          default=getattr(self.defaults, name))
                     for name, (label, low, high, step) in _MOTION.items()],
@@ -226,11 +260,16 @@ class Browser:
         with self.condition:
             if not self.prompts or not self.running or time.monotonic() - self.received >= .75:
                 return False
-            request = Prompt(label, text)
-            self.input = replace(self.input, prompt=request)
-            self.prompt_pending = request
-            self.prompt_error = None
+            self.set_prompt(Prompt(label, text), time.monotonic())
             return True
+
+    def set_prompt(self, request, now):
+        # Call with the condition held so resets and manual edits are ordered.
+        self.input = replace(self.input, prompt=request)
+        self.prompt_pending = request
+        self.prompt_error = None
+        if self.random_enabled:
+            self.next_random_at = now + self.random_interval
 
     def resolve_prompt(self, request, *, failed=False):
         with self.condition:
@@ -252,6 +291,12 @@ class Browser:
             self.condition.wait_for(
                 lambda: self.reset_requested or (self.running and time.monotonic() - self.received < .75)
             )
+            now = time.monotonic()
+            if (not self.reset_requested and self.next_random_at is not None
+                    and now >= self.next_random_at and not (self.prompt_pending or self.prompt_active)):
+                preset = choice([preset for preset in PRESETS if preset["id"] != self.last_random_id])
+                self.last_random_id = preset["id"]
+                self.set_prompt(Prompt(preset["label"], preset["text"]), now)
             controls = replace(self.input, reset=self.reset_requested)
             self.input = replace(self.input, prompt=None)
             return controls
@@ -272,6 +317,7 @@ class Browser:
             self.running = False
             self.speed = 0.
             self.prompt_pending = self.prompt_active = self.prompt_error = None
+            self.next_random_at = None
             self.publish(frame)
 
     def set_speed(self, speed):

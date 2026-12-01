@@ -176,7 +176,7 @@ def prepare_inputs(args, image, layout, rank, device, distributed):
     import torch.distributed as dist
 
     from .cli import encode_caption, load_text_encoder, load_text_features, read_caption
-    from .demo_prompts import PRESETS, cached_encoder
+    from .demo_prompts import DEFAULT_BINDINGS, PRESETS, cached_encoder
     from .codec import VideoCodec
 
     startup = torch.empty((1, image.height // 8, image.width // 8, 16))
@@ -190,8 +190,9 @@ def prepare_inputs(args, image, layout, rank, device, distributed):
             encoder = load_text_encoder(args, device)
             features, caption = encode_caption(encoder, baseline)
             encode = cached_encoder(encoder, baseline, device)
-            for _, _, action in PRESETS:
-                encode(action)
+            for preset in PRESETS:
+                if preset["id"] in DEFAULT_BINDINGS.values():
+                    encode(preset["text"])
         else:
             features, caption = load_text_features(args, device)
         count.fill_(len(features))

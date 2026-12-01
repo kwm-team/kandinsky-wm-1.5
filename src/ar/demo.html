@@ -46,6 +46,9 @@ summary{cursor:pointer;color:var(--ink);font-weight:600}
 #prompt-state:empty{display:none}
 #prompt-guide a,.settings-panels a{color:var(--green)}
 #prompt-guide{margin:5px 0;color:var(--muted)}
+.prompt-options{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:10px 0}
+.prompt-options label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+#random-interval{width:4.2em}
 @media(max-width:620px){.prompt-row{grid-template-columns:70px minmax(0,1fr)}.prompt-row label:last-child{grid-column:1/-1}#prompt-state{bottom:8px;right:8px}}
 .key-guide{gap:8px 15px;flex-wrap:wrap;margin-top:13px;color:var(--muted)}
 .key-guide[hidden]{display:none}
@@ -88,7 +91,13 @@ kbd[data-held="true"]{background:var(--green);color:#182112;border-color:var(--g
   </details>
   <details id="prompt-panel" hidden>
     <summary>Driving prompts</summary>
-    <p id="prompt-guide">Choose a tested preset or write an action to add to the driving caption. Press its key during a drive to apply the action for about five seconds.</p>
+    <p id="prompt-guide">Apply a preset during a drive, or assign it to a shortcut and edit the action.</p>
+    <div class="prompt-options">
+      <label>Preset <select id="manual-prompt"></select></label>
+      <button type="button" id="apply-prompt" disabled>Apply prompt</button>
+      <label><input type="checkbox" id="random-effects"> Random effects</label>
+      <label>Interval (s) <input type="number" id="random-interval" step="1"></label>
+    </div>
     <div id="prompt-shortcuts"></div>
   </details>
 </div>
@@ -110,6 +119,7 @@ const poster = byId("poster");
 let running = false, ready = false, sending = false, dirty = false, resetPending = false, resetting = false;
 let previousFrame = null, driveStartsAt = 0, lastFrameTime = 0, lastRateTime = 0;
 let samples = [], driveSession = 0;
+let randomEffects;
 
 function reflectKeys() {
   for (const element of document.querySelectorAll("kbd[data-key]")) {
@@ -123,7 +133,7 @@ async function sendInput() {
   resetPending = false;
   try {
     const response = await fetch("/keys", {method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({running, keys:[...held].map(key => drivingKeys[key]), speed_limit:Number(limit.value), reset, motion})});
+      body:JSON.stringify({running, keys:[...held].map(key => drivingKeys[key]), speed_limit:Number(limit.value), reset, motion, random_effects:randomEffects})});
     if (!response.ok) throw Error();
   } catch (_) {
     running = false;
@@ -177,6 +187,48 @@ function mountSettings(data) {
   byId("motion-panel").hidden = false;
   if (!data.prompts.length) return;
 
+  function addPresets(select) {
+    const groups = new Map();
+    for (const preset of data.prompts) {
+      if (!groups.has(preset.group)) {
+        const group = document.createElement("optgroup");
+        group.label = preset.group;
+        select.append(group);
+        groups.set(preset.group, group);
+      }
+      groups.get(preset.group).append(new Option(preset.label, preset.id));
+    }
+  }
+  const manual = byId("manual-prompt");
+  addPresets(manual);
+  byId("apply-prompt").addEventListener("click", () => {
+    const preset = data.prompts.find(preset => preset.id === manual.value);
+    if (preset) {
+      viewport.focus({preventScroll:true});
+      submitPrompt(preset.label, preset.text);
+    }
+  });
+
+  const auto = byId("random-effects"), interval = byId("random-interval");
+  const randomDefaults = data.random_effects;
+  randomEffects = {enabled:randomDefaults.enabled, interval:randomDefaults.interval};
+  auto.checked = randomEffects.enabled;
+  Object.assign(interval, {min:randomDefaults.min, max:randomDefaults.max, value:randomEffects.interval});
+  interval.disabled = !auto.checked;
+  auto.addEventListener("change", () => {
+    randomEffects.enabled = auto.checked;
+    interval.disabled = !auto.checked;
+    sendInput();
+  });
+  interval.addEventListener("change", () => {
+    const value = interval.valueAsNumber;
+    if (Number.isInteger(value) && value >= randomDefaults.min && value <= randomDefaults.max) {
+      randomEffects.interval = value;
+      sendInput();
+    }
+    interval.value = randomEffects.interval;
+  });
+
   let saved = [];
   try {
     const stored = JSON.parse(localStorage.getItem(shortcutStorage));
@@ -212,7 +264,7 @@ function mountSettings(data) {
     const preset = document.createElement("select");
     preset.setAttribute("aria-label", `Shortcut ${index + 1} preset`);
     preset.add(new Option("Custom", ""));
-    for (const [code, label] of data.prompts) preset.add(new Option(label, code));
+    addPresets(preset);
     const text = document.createElement("textarea");
     text.setAttribute("aria-label", `Shortcut ${index + 1} prompt text`);
     text.rows = 2;
@@ -224,13 +276,13 @@ function mountSettings(data) {
     used.add(key.value);
     text.value = typeof stored?.text === "string"
       ? stored.text.slice(0, text.maxLength)
-      : data.prompts.find(([code]) => code === defaultKey)?.[2] ?? "";
+      : data.prompts.find(preset => preset.id === data.default_bindings[defaultKey])?.text ?? "";
     function matchPreset() {
-      preset.value = data.prompts.find(([, , action]) => action === text.value.trim())?.[0] ?? "";
+      preset.value = data.prompts.find(entry => entry.text === text.value.trim())?.id ?? "";
     }
     matchPreset();
     preset.addEventListener("change", () => {
-      const action = data.prompts.find(([code]) => code === preset.value)?.[2];
+      const action = data.prompts.find(entry => entry.id === preset.value)?.text;
       if (action) text.value = action;
       save();
     });
@@ -249,7 +301,9 @@ function triggerPrompt(key) {
   const shortcut = shortcuts.find(item => item.key.value === key && item.text.value.trim());
   if (!shortcut) return;
   const label = shortcut.preset.value ? shortcut.preset.selectedOptions[0].text : `Custom (${key})`;
-  const text = shortcut.text.value.trim();
+  submitPrompt(label, shortcut.text.value.trim());
+}
+function submitPrompt(label, text) {
   const session = driveSession;
   promptSubmission = promptSubmission.then(async () => {
     if (!running || resetting || session !== driveSession) return;
@@ -366,6 +420,7 @@ async function refresh() {
     if (running && data.frame > driveStartsAt && byId("stream").naturalWidth)
       poster.hidden = true;
     drive.disabled = restart.disabled = !ready || resetting;
+    byId("apply-prompt").disabled = !ready || resetting || !data.running;
     byId("speed").textContent = Math.round(data.speed);
     byId("resolution").textContent = data.resolution.join(" × ");
     if (data.warming) setStatus(data.warmup ? `Warming up ${data.warmup[0]}/${data.warmup[1]}` : "Warming up");

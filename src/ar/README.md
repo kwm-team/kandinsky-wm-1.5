@@ -70,11 +70,16 @@ The **Advanced** section adjusts maximum curvature and lateral acceleration.
 Changes apply at the next generation chunk. **Reset sensitivity** restores
 the launch defaults.
 
-Open **Driving prompts** to choose a preset, edit its text, or assign a
-shortcut. Press **7** for Falling tree or **8** for Horse with the default
-bindings. An edit adds the action to the driving caption for about five
-seconds of generated video. The first use of custom text includes an encoding
-step. Press **R** to restart with the original caption. [Tested driving prompts and example clip](../../examples/ar/prompt-effects/README.md)
+Open **Driving prompts** to select any of the [42 AIJ effects](../../examples/ar/prompt-effects/README.md)
+and apply it during a drive. You can assign effects to keyboard shortcuts and
+edit their action text. Press **7** for Falling tree or **8** for Horse with the
+default bindings.
+
+**Random effects** samples the same pool during driving and avoids immediate
+repeats. It starts enabled with an eight-second interval. Turn it off for
+manual prompts only. Each effect adds its action to the driving caption for
+about five seconds of generated video. Press **R** to restart with the
+original caption.
 
 For a calibrated start of your own, pass `--image`, `--calibration` and
 `--prompt-file` (or `--prompt`). A session launched with `--text-features`

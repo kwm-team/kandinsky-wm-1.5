@@ -1,0 +1,254 @@
+[
+  {
+    "id": "falling-tree",
+    "label": "Falling tree",
+    "group": "Objects & debris",
+    "text": "Two large trees at the sides of the road lean inward and fall across the road, their branches spreading across the pavement."
+  },
+  {
+    "id": "volcanic-bomb",
+    "label": "Volcanic bomb",
+    "group": "Objects & debris",
+    "text": "A glowing molten rock rolls in from the right, shedding orange sparks and leaving a narrow trail behind it."
+  },
+  {
+    "id": "single-boulder",
+    "label": "Single boulder",
+    "group": "Objects & debris",
+    "text": "A large boulder rolls into view from the right and comes to rest at the edge of the road."
+  },
+  {
+    "id": "falling-turbine-blade",
+    "label": "Falling turbine blade",
+    "group": "Objects & debris",
+    "text": "A long white wind-turbine blade falls into view, slowly rotates, and comes to rest across the road."
+  },
+  {
+    "id": "hell-portal",
+    "label": "Hell portal",
+    "group": "Effects",
+    "text": "A circular portal with a dark rocky rim opens in the road ahead, with fire swirling inside it."
+  },
+  {
+    "id": "metal-pipes",
+    "label": "Metal pipes",
+    "group": "Objects & debris",
+    "text": "Several large metal pipes roll in from the right, slow down, and come to rest across the road."
+  },
+  {
+    "id": "construction-beam",
+    "label": "Construction beam",
+    "group": "Objects & debris",
+    "text": "A large metal construction beam lies diagonally across the road and stays in place."
+  },
+  {
+    "id": "giant-hailstones",
+    "label": "Giant hailstones",
+    "group": "Effects",
+    "text": "Several oversized translucent hailstones descend over a small patch of the road, bounce briefly, and settle on the pavement."
+  },
+  {
+    "id": "giant-dragon",
+    "label": "Giant dragon",
+    "group": "Animals & creatures",
+    "text": "A large dragon spreads its wings partway, breathes a short burst of fire, then walks forward along the road."
+  },
+  {
+    "id": "plasma-strike",
+    "label": "Plasma strike",
+    "group": "Effects",
+    "text": "A narrow vertical column of plasma strikes a fixed spot on the road, briefly pulsing and throwing off sparks."
+  },
+  {
+    "id": "iron-man",
+    "label": "Iron man",
+    "group": "Superheroes",
+    "text": "Iron Man descends in red and gold armor with jets glowing from his boots, hovers just above the road, then lands and runs forward."
+  },
+  {
+    "id": "phoenix",
+    "label": "Phoenix",
+    "group": "Animals & creatures",
+    "text": "An eagle-like phoenix flies low along the road with its wings spread and its tail feathers aflame."
+  },
+  {
+    "id": "lion",
+    "label": "Lion",
+    "group": "Animals & creatures",
+    "text": "A lion lies still in the middle of the road, facing the approaching vehicle."
+  },
+  {
+    "id": "optimus-prime",
+    "label": "Optimus prime",
+    "group": "Superheroes",
+    "text": "Two towering red and blue robots resembling Optimus Prime walk side by side along the road, their mechanical steps in sync."
+  },
+  {
+    "id": "griffin",
+    "label": "Griffin",
+    "group": "Animals & creatures",
+    "text": "A large eagle-like griffin walks steadily along the middle of the road with its wings spread."
+  },
+  {
+    "id": "horse",
+    "label": "Horse",
+    "group": "Animals & creatures",
+    "text": "A horse stands calmly in the middle of the road, facing slightly right and occasionally swishing its tail."
+  },
+  {
+    "id": "polar-bear",
+    "label": "Polar bear",
+    "group": "Animals & creatures",
+    "text": "A polar bear stands near the edge of the road, facing toward it."
+  },
+  {
+    "id": "crystal-monolith",
+    "label": "Crystal monolith",
+    "group": "Effects",
+    "text": "A tall translucent crystal descends onto the road and settles upright as smaller crystal fragments scatter around its base."
+  },
+  {
+    "id": "rock-shower",
+    "label": "Rock shower",
+    "group": "Objects & debris",
+    "text": "Several large rocks descend over the road, land in a brief shower, and settle scattered across the pavement."
+  },
+  {
+    "id": "lightning-strike",
+    "label": "Lightning strike",
+    "group": "Effects",
+    "text": "A single bolt of lightning flashes down beside the road, briefly lighting the spot where it strikes."
+  },
+  {
+    "id": "shipping-container",
+    "label": "Shipping container",
+    "group": "Objects & debris",
+    "text": "A shipping container drifts low across the road, tilting at first and then gradually leveling out."
+  },
+  {
+    "id": "batman",
+    "label": "Batman",
+    "group": "Superheroes",
+    "text": "Batman runs steadily along the road with his black cape fluttering behind him."
+  },
+  {
+    "id": "spacecraft-heatshield",
+    "label": "Spacecraft heatshield",
+    "group": "Objects & debris",
+    "text": "A circular spacecraft heatshield skids across the road from left to right, throwing off a few sparks as it slows to a stop."
+  },
+  {
+    "id": "comet-ice",
+    "label": "Comet ice",
+    "group": "Objects & debris",
+    "text": "Two large, irregular chunks of comet ice slide in from opposite sides, collide on the road, and scatter smaller ice fragments."
+  },
+  {
+    "id": "gargoyle",
+    "label": "Gargoyle",
+    "group": "Animals & creatures",
+    "text": "A large scaly gargoyle walks forward along the side of the road with its wings partly open."
+  },
+  {
+    "id": "godzilla",
+    "label": "Godzilla",
+    "group": "Animals & creatures",
+    "text": "Godzilla stands ahead on the road, facing the approaching vehicle, with prominent dorsal plates along its back."
+  },
+  {
+    "id": "concrete-slab",
+    "label": "Concrete slab",
+    "group": "Objects & debris",
+    "text": "A large rectangular concrete slab drops onto the road ahead and comes to rest at an angle."
+  },
+  {
+    "id": "nearby-asteroid",
+    "label": "Nearby asteroid",
+    "group": "Objects & debris",
+    "text": "A dark spherical asteroid with glowing orange cracks descends ahead and hovers just above the road."
+  },
+  {
+    "id": "tyrannosaurus",
+    "label": "Tyrannosaurus",
+    "group": "Animals & creatures",
+    "text": "A Tyrannosaurus rex walks steadily forward along the road with its head held high and its long tail swaying."
+  },
+  {
+    "id": "wild-boar",
+    "label": "Wild boar",
+    "group": "Animals & creatures",
+    "text": "A wild boar walks steadily across the road from right to left."
+  },
+  {
+    "id": "ice-spikes",
+    "label": "Ice spikes",
+    "group": "Effects",
+    "text": "Tall blue-tinged ice spikes rise from a small patch of pavement, tilt, and break into scattered pieces."
+  },
+  {
+    "id": "water-tank",
+    "label": "Water tank",
+    "group": "Objects & debris",
+    "text": "A large cylindrical metal water tank rolls from the right toward the middle of the road, venting a small plume as it slows."
+  },
+  {
+    "id": "spider-man",
+    "label": "Spider man",
+    "group": "Superheroes",
+    "text": "Spider-Man runs in from the right, leaps across the road, and lands back on the pavement."
+  },
+  {
+    "id": "thor",
+    "label": "Thor",
+    "group": "Superheroes",
+    "text": "Thor runs down the road wearing metallic armor and a red cape, swinging his hammer as he moves."
+  },
+  {
+    "id": "brown-bear",
+    "label": "Brown bear",
+    "group": "Animals & creatures",
+    "text": "A brown bear walks steadily across the road from right to left."
+  },
+  {
+    "id": "unicorn",
+    "label": "Unicorn",
+    "group": "Animals & creatures",
+    "text": "A white unicorn trots forward along the middle of the road, its mane and tail flowing with each step."
+  },
+  {
+    "id": "wonder-woman",
+    "label": "Wonder woman",
+    "group": "Superheroes",
+    "text": "Wonder Woman runs swiftly across the road from left to right."
+  },
+  {
+    "id": "satellite",
+    "label": "Satellite",
+    "group": "Objects & debris",
+    "text": "Two satellites with visible solar panels tilt and rotate as they descend, then land on the road and scatter small fragments nearby."
+  },
+  {
+    "id": "meteor-fragments",
+    "label": "Meteor fragments",
+    "group": "Objects & debris",
+    "text": "Several glowing meteor fragments descend toward the road, trailing smoke and sparks before landing on the pavement."
+  },
+  {
+    "id": "king-kong",
+    "label": "King kong",
+    "group": "Animals & creatures",
+    "text": "Three large gorillas walk across the road from the left, one behind the other, swinging their arms."
+  },
+  {
+    "id": "venom",
+    "label": "Venom",
+    "group": "Superheroes",
+    "text": "Venom, a muscular figure with a glossy black body and a trailing tendril, runs steadily along the road."
+  },
+  {
+    "id": "alien-xenomorph",
+    "label": "Alien xenomorph",
+    "group": "Animals & creatures",
+    "text": "A slender xenomorph with an elongated head and segmented tail runs forward along the road."
+  }
+]

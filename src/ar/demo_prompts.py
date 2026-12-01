@@ -2,13 +2,15 @@
 
 from dataclasses import dataclass
 from functools import lru_cache
+import json
+from pathlib import Path
 
 from .cli import encode_caption
 
-PRESETS = (
-    ("7", "Falling tree", "Two large trees at the sides of the road lean inward and fall across the road, their branches spreading across the pavement."),
-    ("8", "Horse", "A horse stands calmly in the middle of the road, facing slightly right and occasionally swishing its tail."),
-)
+PRESETS = tuple(json.loads(Path(__file__).with_name("demo_prompt_presets.json").read_text(encoding="utf-8")))
+DEFAULT_BINDINGS = {"7": "falling-tree", "8": "horse"}
+RANDOM_INTERVAL = 8
+MIN_RANDOM_INTERVAL, MAX_RANDOM_INTERVAL = 5, 120
 MAX_PROMPT_LENGTH = 1000
 EFFECT_FRAMES = 5 * 24
 

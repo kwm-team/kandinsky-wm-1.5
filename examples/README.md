@@ -9,7 +9,7 @@
 | `rollout.json` | 145 camera poses for a multi-chunk AR replay |
 | `ar/long-drive/` | [Long autoregressive driving example](../README.md#autoregressive-continuation) |
 | `ar/kutuzovsky/` | Kutuzovsky P2 reference reconstructed from the stand’s startup latent, with its camera calibration and caption |
-| `ar/prompt-effects/` | [Tested driving prompts and a recording](ar/prompt-effects/README.md) |
+| `ar/prompt-effects/` | [AIJ driving prompt pool and recorded example](ar/prompt-effects/README.md) |
 | `multireference/` | Multireference quickstart inputs and a three-path showcase with its own calibrated references and captions |
 | `base-av/` | Animated Base AV clips, conditioning frames and exact prompts |
 | [`accidents/`](accidents/README.md) | Collision clips, conditioning frames and prompts, including PAI-Bench-G examples |

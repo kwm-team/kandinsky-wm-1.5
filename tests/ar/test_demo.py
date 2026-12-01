@@ -339,7 +339,11 @@ def test_browser_submits_prompt_once_and_rejects_invalid_motion():
             return urlopen(request, timeout=2)
 
         with urlopen(base + "/settings", timeout=2) as response:
-            assert {row[1] for row in json.load(response)["prompts"]} == {"Falling tree", "Horse"}
+            settings = json.load(response)
+            labels = {row["label"] for row in settings["prompts"]}
+            assert len(labels) == 42
+            assert {"Falling tree", "Horse", "Lightning strike", "Godzilla"} <= labels
+            assert settings["default_bindings"] == {"7": "falling-tree", "8": "horse"}
         with pytest.raises(HTTPError, match="409"):
             post("/prompt", {"label": "Custom", "text": "A boulder rolls into view."})
         browser.ready()
@@ -353,3 +357,41 @@ def test_browser_submits_prompt_once_and_rejects_invalid_motion():
         assert controls.motion.steering_response == 2
         assert controls.prompt.text == "A boulder rolls into view."
         assert browser.next_input().prompt is None
+
+
+def test_random_effects_use_the_featured_pool_and_wait_for_manual_playback(monkeypatch):
+    import ar.demo_web as web
+
+    started = 100
+    monkeypatch.setattr(web, "time", SimpleNamespace(monotonic=lambda: started))
+    monkeypatch.setattr(web, "choice", lambda entries: entries[0])
+    browser = Browser("127.0.0.1", 0, width=768, height=432, final_gan=True, prompts=True)
+    try:
+        browser.ready()
+        browser.update([], True)
+        assert browser.next_random_at == 108
+        started = 108
+        browser.received = started
+        first = browser.next_input().prompt
+        assert first.label == "Falling tree"
+        browser.resolve_prompt(first)
+
+        browser.queue_prompt("Manual", "An edited action.")
+        assert browser.next_random_at == 116
+        manual = browser.next_input().prompt
+        assert manual.label == "Manual"
+        browser.resolve_prompt(manual)
+        browser.prompt_active = manual.label
+        started = 116
+        browser.received = started
+        assert browser.next_input().prompt is None
+        browser.prompt_active = None
+        second = browser.next_input().prompt
+        assert second.label == "Volcanic bomb"
+
+        browser.update([], False)
+        assert browser.next_random_at is None
+        browser.update([], True, random_effects={"enabled": False, "interval": 8})
+        assert browser.next_random_at is None
+    finally:
+        browser.server.server_close()

@@ -175,19 +175,19 @@ Four continuations share a reference frame, prompt and seed. [Shared reference f
 
 ### Autoregressive continuation
 
-A long driving scene continued by the AR checkpoint. The preview shows an excerpt at 10× playback speed. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
+Long driving sequences generated with the AR checkpoint. The left preview shows a drive at 10× speed. The right preview shows prompt-driven effects from a 12× recording. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
 
-The AR checkpoint also responds to prompts that introduce events while you drive. In the second clip, trees fall across the road. [Tested driving prompts](examples/ar/prompt-effects/README.md)
-
-<table>
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="50%">Long drive</th>
+      <th width="50%">Driving with prompt effects</th>
+    </tr>
+  </thead>
   <tbody>
     <tr>
-      <td width="50%" valign="top"><strong>Long drive</strong></td>
-      <td width="50%" valign="top"><strong>Driving with prompt effects</strong></td>
-    </tr>
-    <tr>
-      <td width="50%" valign="top"><img src="examples/ar/long-drive/preview.webp" alt="Autoregressive driving scene preview" width="480"></td>
-      <td width="50%" valign="top"><a href="https://github.com/kwm-team/kandinsky-wm-1.5/raw/refs/heads/main/examples/ar/prompt-effects/prompt-effects.mp4"><img src="examples/ar/prompt-effects/preview.jpg" alt="Fallen trees across a city road" width="480"></a><br><a href="https://github.com/kwm-team/kandinsky-wm-1.5/raw/refs/heads/main/examples/ar/prompt-effects/prompt-effects.mp4">Watch the 10-second clip (MP4)</a></td>
+      <td width="50%" valign="top"><img src="examples/ar/long-drive/preview.webp" alt="Autoregressive driving scene" width="480"></td>
+      <td width="50%" valign="top"><img src="examples/ar/prompt-effects/preview.webp" alt="Autoregressive drive with prompt effects, including trees falling across the road" width="480"></td>
     </tr>
   </tbody>
 </table>
