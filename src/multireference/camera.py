@@ -46,7 +46,7 @@ def camera_path(camera: dict, offset_m: float = 0.0) -> CameraPath:
     delta = b[:3, 3] - a[:3, 3]
     distance = np.linalg.norm(delta[:2])
     if distance <= 1e-6:
-        raise ValueError("F2LF requires nonzero horizontal separation between anchors")
+        raise ValueError("Multireference requires nonzero horizontal separation between anchors")
     right = np.array([delta[1], -delta[0], 0]) / distance
     u = np.linspace(0, 1, BODY_PLANES)
     bump = 16 * u * u * (1 - u) * (1 - u)

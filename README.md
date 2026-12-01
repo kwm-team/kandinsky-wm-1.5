@@ -28,7 +28,7 @@ The four checkpoints are stored in one Hugging Face repository. Each has its own
 | [**Base AV**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/base-av) | Image-to-video and video continuation with text or timed prompts | [Base AV](src/base_av/README.md) |
 | [**UCPE**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ucpe) | Text, image or video conditioning with a calibrated camera trajectory | [UCPE](src/ucpe/README.md) |
 | [**AR**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ar) | Autoregressive continuation with a calibrated camera trajectory or live steering | [AR](src/ar/README.md) · [Keyboard demo](src/ar/README.md#drive-with-the-keyboard) |
-| [**F2LF**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/f2lf) | First-to-last-frame generation along a calibrated camera path | [F2LF](src/f2lf/README.md) |
+| [**Multireference**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/f2lf) | Multireference generation along a calibrated camera path | [Multireference](src/multireference/README.md) |
 
 [Example inputs and coordinate conventions](examples/README.md)
 
@@ -88,11 +88,11 @@ A long driving scene continued by the AR checkpoint. The preview shows an excerp
 
 ![Autoregressive driving scene preview](examples/ar/long-drive/preview.webp)
 
-### F2LF endpoint control
+### Multireference endpoint control
 
-Three camera paths share the same endpoints, captions and seed. The left and right arcs shift the midpoint by 3.5 m. [Inputs and reproduction command](examples/f2lf/directions/README.md)
+Three camera paths share the same endpoints, captions and seed. The left and right arcs shift the midpoint by 3.5 m. [Inputs and reproduction command](examples/multireference/directions/README.md)
 
-![F2LF camera paths from left to right: straight path, left arc and right arc](examples/f2lf/directions/comparison.webp)
+![Multireference camera paths from left to right: straight path, left arc and right arc](examples/multireference/directions/comparison.webp)
 
 [Straight path MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/straight.mp4) · [Left arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/left-3.5m.mp4) · [Right arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/right-3.5m.mp4)
 
@@ -111,12 +111,12 @@ The Qwen scores share an evaluator and question set. Generation settings and pro
 
 ## Installation
 
-Install `uv` and run from the repository root on Linux x86-64. Use Python 3.12 and the CUDA 12.8 toolkit for the GPU quickstarts. The dependency sets are locked in `uv.lock`. Use `base-av-f2lf` for Base AV or F2LF, or `ucpe-ar` for UCPE or AR. Each quickstart gives the matching FlashAttention build command. [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
+Install `uv` and run from the repository root on Linux x86-64. Use Python 3.12 and the CUDA 12.8 toolkit for the GPU quickstarts. The dependency sets are locked in `uv.lock`. Use `base-av-multireference` for Base AV or Multireference, or `ucpe-ar` for UCPE or AR. Each quickstart gives the matching FlashAttention build command. [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
 
-Set up the Base AV environment and download its weights at the pinned release revision. Use `--model ucpe`, `--model ar` or `--model f2lf` to download another bundle.
+Set up the Base AV environment and download its weights at the pinned release revision. Use `--model ucpe`, `--model ar` or `--model multireference` to download another bundle.
 
 ```bash
-uv sync --locked --python 3.12 --extra hub --extra base-av-f2lf --group flash-build
+uv sync --locked --python 3.12 --extra hub --extra base-av-multireference --group flash-build
 MAX_JOBS=4 uv pip install --no-build-isolation flash-attn==2.7.4.post1
 source .venv/bin/activate
 python scripts/weights.py fetch --repo-id kandinskylab/Kandinsky-WM-1.5-AV \
@@ -165,19 +165,19 @@ The AR guide covers direct prompt encoding, precomputed text features, the decod
 
 For keyboard driving, the `--realtime` profile uses eight H100s at 768×432 with the final-step GAN. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
 
-## F2LF
+## Multireference
 
 Generate a five-second transition between two reference images with calibrated camera poses. Use `--offset-m 3.5` and a new output path to generate a right arc between the same anchors.
 
 ```bash
-python scripts/infer_f2lf.py --weights weights/f2lf \
-  --a examples/f2lf/first.png --b examples/f2lf/last.png \
-  --camera examples/f2lf/camera.json \
-  --prompt-file examples/f2lf/prompt.txt --scene-file examples/f2lf/scene.txt \
-  --deterministic --seed 2026102991 --output outputs/f2lf-straight.mp4
+python scripts/infer_multireference.py --weights weights/multireference \
+  --a examples/multireference/first.png --b examples/multireference/last.png \
+  --camera examples/multireference/camera.json \
+  --prompt-file examples/multireference/prompt.txt --scene-file examples/multireference/scene.txt \
+  --deterministic --seed 2026102991 --output outputs/multireference-straight.mp4
 ```
 
-[F2LF quickstart and camera format](src/f2lf/README.md)
+[Multireference quickstart and camera format](src/multireference/README.md)
 
 ## Upscale a generated video
 
@@ -185,7 +185,7 @@ Kandinsky 6.0 VSR 2.0 runs offline on one CUDA GPU. The command uses the
 same pinned two-step, 2.25× profile as the 18 MP4s in the example gallery.
 
 ```bash
-UV_PROJECT_ENVIRONMENT=.venv-vsr uv sync --locked --python 3.12 --extra base-av-f2lf
+UV_PROJECT_ENVIRONMENT=.venv-vsr uv sync --locked --python 3.12 --extra base-av-multireference
 .venv-vsr/bin/python scripts/upscale_video.py --input outputs/ar.mp4 --output outputs/ar-sr.mp4
 ```
 
@@ -196,7 +196,7 @@ UV_PROJECT_ENVIRONMENT=.venv-vsr uv sync --locked --python 3.12 --extra base-av-
 | `src/base_av/` | Text-conditioned image and video inference |
 | `src/ucpe/` | Camera-conditioned inference and checkpoint export |
 | `src/ar/` | Causal generation, solver, history and chunk decoding |
-| `src/f2lf/` | Two-reference generation, metric camera geometry and RF sampling |
+| `src/multireference/` | Two-reference generation, metric camera geometry and RF sampling |
 | `scripts/` | Inference launchers for all four models |
 | `examples/` | Reference frame, prompt and standalone metric camera paths |
 | `scripts/weights.py` | Model-agnostic weight downloads and integrity checks |

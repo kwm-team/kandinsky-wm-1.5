@@ -5,10 +5,10 @@ import pytest
 import torch
 from safetensors.numpy import save_file
 
-from f2lf.camera import camera_path
-from f2lf.kernels import reference_matmul_precision
-from f2lf.references import load_reference_latents
-from f2lf.sampling import pack_latents, sample
+from multireference.camera import camera_path
+from multireference.kernels import reference_matmul_precision
+from multireference.references import load_reference_latents
+from multireference.sampling import pack_latents, sample
 
 
 def test_camera_arc_moves_sideways_and_preserves_both_anchors():
@@ -81,7 +81,7 @@ def reference_bundle(tmp_path):
     return first, last, latents, metadata
 
 
-def test_cached_f2lf_anchors_bind_to_both_reference_images(reference_bundle):
+def test_cached_multireference_anchors_bind_to_both_reference_images(reference_bundle):
     first, last, path, metadata = reference_bundle
     anchors = np.zeros((2, 64, 96, 16), dtype=np.float32)
     save_file({"anchors": anchors}, str(path), metadata)
@@ -96,7 +96,7 @@ def test_cached_f2lf_anchors_bind_to_both_reference_images(reference_bundle):
     ((2, 64, 96, 16), np.float16, 0),
     ((2, 64, 96, 16), np.float32, np.nan),
 ])
-def test_cached_f2lf_anchors_validate_tensor(reference_bundle, shape, dtype, fill):
+def test_cached_multireference_anchors_validate_tensor(reference_bundle, shape, dtype, fill):
     first, last, path, metadata = reference_bundle
     save_file({"anchors": np.full(shape, fill, dtype=dtype)}, str(path), metadata)
 

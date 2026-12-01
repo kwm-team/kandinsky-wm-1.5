@@ -2,13 +2,32 @@
 
 import argparse
 import json
+import os
 import re
+import shutil
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from weight_bundles import MANIFEST, MODELS, inspect_bundle, read_manifest  # noqa: E402
+
+
+def _install_bundle(source: Path, target: Path, files) -> None:
+    """Install verified cached files without depending on cache symlinks."""
+    for name in [*files, MANIFEST]:
+        destination = target / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = destination.with_name(f".{destination.name}.{uuid4().hex}.tmp")
+        try:
+            try:
+                os.link((source / name).resolve(), temporary)
+            except OSError:
+                shutil.copyfile(source / name, temporary)
+            os.replace(temporary, destination)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 def fetch(repo_id: str, revision: str, output: Path, *, model: str | None = None) -> None:
@@ -20,6 +39,26 @@ def fetch(repo_id: str, revision: str, output: Path, *, model: str | None = None
         from huggingface_hub import snapshot_download
     except ImportError as exc:
         raise ValueError("Install the Hub extra with uv sync --extra hub") from exc
+    if (
+        model == "multireference"
+        and repo_id == "kandinskylab/Kandinsky-WM-1.5-AV"
+        and revision.lower() == "4d0011bb8650201985e51d39b2a1d75240ab37b5"
+    ):
+        # The pinned release predates the public rename; its Hub paths are immutable.
+        prefix = "f2lf/"
+        options = {"repo_id": repo_id, "revision": revision}
+        snapshot = Path(snapshot_download(**options, allow_patterns=[f"{prefix}{MANIFEST}"]))
+        manifest = read_manifest(snapshot / prefix)
+        if manifest.model != model:
+            raise ValueError(f"Expected {model} bundle, found {manifest.model}")
+        snapshot = Path(snapshot_download(**options, allow_patterns=[f"{prefix}{name}" for name in manifest.files]))
+        source = snapshot / prefix
+        inspect_bundle(source, expected_model=model, verify=True)
+        target = output / model
+        _install_bundle(source, target, manifest.files)
+        inspect_bundle(target, expected_model=model, verify=True)
+        print(target.resolve())
+        return
     options = {"repo_id": repo_id, "revision": revision, "local_dir": output}
     prefix = f"{model}/" if model is not None else ""
     target = output / model if model is not None else output

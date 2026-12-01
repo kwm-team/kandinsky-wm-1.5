@@ -7,7 +7,7 @@ Base AV generates driving video from an initial frame and a text prompt. It also
 The reference environment uses Python 3.12, PyTorch 2.7, CUDA 12.8 and FlashAttention 2. Install from the repository root using `uv`. Building FlashAttention requires the matching CUDA toolkit and a C++ compiler.
 
 ```sh
-uv sync --locked --python 3.12 --extra hub --extra base-av-f2lf --group flash-build
+uv sync --locked --python 3.12 --extra hub --extra base-av-multireference --group flash-build
 MAX_JOBS=4 uv pip install --no-build-isolation flash-attn==2.7.4.post1
 source .venv/bin/activate
 ```

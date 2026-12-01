@@ -8,7 +8,7 @@
 | `straight.json`, `left.json`, `right.json`, `stationary.json` | Four 121-frame camera paths for the controlled UCPE comparison |
 | `rollout.json` | 145 camera poses for a multi-chunk AR replay |
 | `ar/long-drive/` | [Long autoregressive driving example](../README.md#autoregressive-continuation) |
-| `f2lf/` | F2LF quickstart inputs and a three-path showcase with its own calibrated references and captions |
+| `multireference/` | Multireference quickstart inputs and a three-path showcase with its own calibrated references and captions |
 | `base-av/` | Animated Base AV clips, conditioning frames and exact prompts |
 | [`accidents/`](accidents/README.md) | Collision clips, conditioning frames and prompts, including PAI-Bench-G examples |
 | `ucpe/` | Four animated UCPE clips |
@@ -19,4 +19,4 @@ Run `python examples/make_trajectories.py` to regenerate the coordinates. Keep t
 
 Each UCPE gallery clip uses the shared reference frame, prompt and seed 42 with deterministic VAE decoding. See the repository README to play the videos side by side. [Video gallery](../README.md#examples)
 
-The F2LF camera file stores two endpoint poses and shared intrinsics in a local East-North-Up frame. The runtime derives the path between those endpoints. The F2LF gallery fixes the references, captions and seed and varies only the lateral offset. [F2LF input format](../src/f2lf/README.md#camera-json)
+The Multireference camera file stores two endpoint poses and shared intrinsics in a local East-North-Up frame. The runtime derives the path between those endpoints. The Multireference gallery fixes the references, captions and seed and varies only the lateral offset. [Multireference input format](../src/multireference/README.md#camera-json)

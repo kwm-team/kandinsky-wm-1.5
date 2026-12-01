@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-MODELS = ("base-av", "ucpe", "ar", "f2lf")
+MODELS = ("base-av", "ucpe", "ar", "multireference")
 MANIFEST = "bundle.json"
 
 
@@ -29,6 +29,9 @@ def read_manifest(root: Path) -> Bundle:
     model = document.get("model")
     if model == "piflow":
         model = "ar"
+    # Published manifests retain their original serialized model identifier.
+    if model == "f2lf":
+        model = "multireference"
     if model not in MODELS:
         raise ValueError(f"Unknown model in bundle manifest: {model!r}")
     entries = document.get("files")

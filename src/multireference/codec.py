@@ -33,7 +33,7 @@ class VideoCodec:
             weights, torch_dtype=torch.float16, local_files_only=True,
         ).to(device).eval()
         if self.model.config.scaling_factor != VAE_SCALE:
-            raise ValueError("Unexpected VAE scaling factor for F2LF")
+            raise ValueError("Unexpected VAE scaling factor for Multireference")
         use_eager_forwards(self.model)
 
     @torch.inference_mode()
@@ -66,5 +66,5 @@ class VideoCodec:
         with policy:
             video = self.model.decode(values, return_dict=False)[0][0]
         if video.shape != (3, 121, HEIGHT, WIDTH) or not torch.isfinite(video).all():
-            raise ValueError("Invalid decoded F2LF frame sequence")
+            raise ValueError("Invalid decoded Multireference frame sequence")
         return ((video.float().clamp(-1, 1) + 1) * 127.5).round().byte().permute(1, 2, 3, 0).cpu()

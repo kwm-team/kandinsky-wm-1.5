@@ -1,4 +1,4 @@
-"""Load a self-contained F2LF bundle and render a five-second transition."""
+"""Load a self-contained Multireference bundle and render a five-second transition."""
 
 from dataclasses import dataclass
 import json
@@ -62,28 +62,29 @@ def _load_denoiser(weights, architecture, device):
     states = load_file(weights / "buffers.safetensors")
     buffers = dict(model.named_buffers())
     if states.keys() != buffers.keys():
-        raise ValueError("Canonical F2LF buffers do not match the model topology")
+        raise ValueError("Canonical Multireference buffers do not match the model topology")
     for name, target in buffers.items():
         saved = states[name]
         if target.shape != saved.shape or target.dtype != saved.dtype:
-            raise ValueError(f"Unexpected shape or dtype for F2LF buffer {name}")
+            raise ValueError(f"Unexpected shape or dtype for Multireference buffer {name}")
         target.copy_(saved)
     model.eval().requires_grad_(False)
     configure(model)
     return model
 
 
-class F2LFPipeline:
+class MultireferencePipeline:
     """Generate between independently encoded first and last reference frames."""
 
     def __init__(self, weights: Path, device: str = "cuda"):
         self.weights = Path(weights)
         self.device = torch.device(device)
         if self.device.type != "cuda" or not torch.cuda.is_available() or torch.cuda.get_device_capability(self.device)[0] != 9:
-            raise ValueError("The reference F2LF path requires an NVIDIA Hopper GPU")
+            raise ValueError("The reference Multireference path requires an NVIDIA Hopper GPU")
         self.config = json.loads((self.weights / "config.json").read_text(encoding="utf-8"))
+        # Keep the wire identifier used by the published checkpoint.
         if self.config.get("format") != "kwm-av-f2lf-v1":
-            raise ValueError("Expected an F2LF inference bundle")
+            raise ValueError("Expected a multireference inference bundle")
 
     @torch.inference_mode()
     def __call__(
@@ -103,9 +104,9 @@ class F2LFPipeline:
         texts = (positive, (negative["text_embeds"], negative["pooled_embed"]))
         for tokens, pooled in texts:
             if tokens.ndim != 2 or tokens.shape[-1] != 3584 or pooled.numel() != 768:
-                raise ValueError("Unexpected F2LF text feature dimensions")
+                raise ValueError("Unexpected Multireference text feature dimensions")
             if not torch.isfinite(tokens).all() or not torch.isfinite(pooled).all():
-                raise ValueError("Nonfinite F2LF text features")
+                raise ValueError("Nonfinite Multireference text features")
         torch.cuda.empty_cache()
 
         generator = torch.Generator("cpu").manual_seed(seed)

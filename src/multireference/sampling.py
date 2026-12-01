@@ -1,4 +1,4 @@
-"""Bidirectional F2LF denoising with independent endpoint references."""
+"""Bidirectional Multireference denoising with independent endpoint references."""
 
 import torch
 
@@ -68,5 +68,5 @@ def sample(predict, noise: torch.Tensor) -> torch.Tensor:
         velocity = negative + 5.0 * (positive - negative)
         body = body.float() + (following - current) * velocity
     if not torch.isfinite(body).all():
-        raise FloatingPointError("F2LF produced nonfinite body latents")
+        raise FloatingPointError("Multireference produced nonfinite body latents")
     return body.detach()

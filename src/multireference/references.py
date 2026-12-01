@@ -17,15 +17,16 @@ def load_reference_latents(path: Path, first: Path, last: Path) -> np.ndarray:
     try:
         with safe_open(str(path), framework="np", device="cpu") as bundle:
             metadata = bundle.metadata() or {}
+            # Keep existing reference caches readable after the public rename.
             if metadata.get("format") != "kwm-av-f2lf-reference-latents-v1" or bundle.keys() != ["anchors"]:
-                raise ValueError("Expected an F2LF reference latent bundle with one anchors tensor")
+                raise ValueError("Expected a multireference reference latent bundle with one anchors tensor")
             if any(metadata.get(name) != digest for name, digest in expected_hashes.items()):
-                raise ValueError("Cached F2LF anchors must match the two ordered reference images")
+                raise ValueError("Cached Multireference anchors must match the two ordered reference images")
             anchors = bundle.get_tensor("anchors")
     except SafetensorError as error:
-        raise ValueError(f"Invalid F2LF reference latent bundle: {error}") from error
+        raise ValueError(f"Invalid Multireference reference latent bundle: {error}") from error
 
     shape = (2, HEIGHT // 8, WIDTH // 8, 16)
     if anchors.shape != shape or anchors.dtype != np.float32 or not np.isfinite(anchors).all():
-        raise ValueError(f"Expected finite float32 F2LF anchors of shape {shape}")
+        raise ValueError(f"Expected finite float32 Multireference anchors of shape {shape}")
     return anchors

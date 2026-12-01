@@ -2,7 +2,7 @@
 
 Use these instructions with [Qwen3-VL-235B-A22B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-235B-A22B-Instruct) or [Qwen3.8-Flash-Next-FP8](https://huggingface.co/Qwen/Qwen3.8-Flash-Next-FP8). You can also prepare the description yourself. Attach the actual reference images; paths or filenames alone do not give the model their visual content.
 
-The planner produces a text description for [F2LF](README.md). Camera control comes from the supplied geometry. Object IDs organize the plan; they are not additional tracking inputs to the video model.
+The planner produces a text description for [Multireference](README.md). Camera control comes from the supplied geometry. Object IDs organize the plan; they are not additional tracking inputs to the video model.
 
 ## 1. Observe each reference
 
@@ -125,7 +125,7 @@ and confidence value for each entity.
 }
 ```
 
-Send this user message with the two labeled images. Replace the braces with the actual inputs; describe the same geometry that you will supply to F2LF.
+Send this user message with the two labeled images. Replace the braces with the actual inputs; describe the same geometry that you will supply to Multireference.
 
 ```text
 DURATION: {duration_seconds} seconds.
@@ -176,11 +176,11 @@ Path("planned-prompt.txt").write_text(plan["generation_prompt"] + "\n", encoding
 Path("planned-scene.txt").write_text(plan["scene"] + "\n", encoding="utf-8")
 PY
 
-python scripts/infer_f2lf.py --weights weights/f2lf \
-  --a examples/f2lf/first.png --b examples/f2lf/last.png \
-  --camera examples/f2lf/camera.json \
+python scripts/infer_multireference.py --weights weights/multireference \
+  --a examples/multireference/first.png --b examples/multireference/last.png \
+  --camera examples/multireference/camera.json \
   --prompt-file planned-prompt.txt --scene-file planned-scene.txt \
-  --deterministic --seed 2026102991 --output outputs/f2lf-planned.mp4
+  --deterministic --seed 2026102991 --output outputs/multireference-planned.mp4
 ```
 
 Replace the example images and camera with the exact inputs used during planning. The CLI checks text lengths; shorten an overlong scene caption or prompt if rejected. For a camera-path comparison, keep the accepted text, both references and seed fixed while changing `--offset-m`.

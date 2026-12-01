@@ -20,7 +20,7 @@ def _save_new(path, write):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--weights", type=Path, required=True, help="Local F2LF bundle")
+    parser.add_argument("--weights", type=Path, required=True, help="Local Multireference bundle")
     parser.add_argument("--a", type=Path, required=True, help="First reference image")
     parser.add_argument("--b", type=Path, required=True, help="Last reference image")
     parser.add_argument("--reference-latents", type=Path, help="Cached VAE anchors for these two reference images")
@@ -48,7 +48,7 @@ def main():
         if not 1 <= len(prompt.split()) <= 140 or not caption:
             raise ValueError("Provide a 1–140 word video prompt and a short scene caption")
         if not (args.weights / "config.json").is_file():
-            raise ValueError("--weights must point to an F2LF bundle with config.json")
+            raise ValueError("--weights must point to a multireference bundle with config.json")
         path = camera_path(json.loads(args.camera.read_text(encoding="utf-8")), args.offset_m)
         for reference in (args.a, args.b):
             with Image.open(reference) as image:
@@ -70,9 +70,9 @@ def main():
 
     configure_environment()
     import imageio.v2 as imageio
-    from .pipeline import F2LFPipeline
+    from .pipeline import MultireferencePipeline
 
-    video = F2LFPipeline(args.weights, args.device)(
+    video = MultireferencePipeline(args.weights, args.device)(
         args.a, args.b, path, prompt, caption, args.seed, deterministic=args.deterministic, reference_latents=anchors,
     )
     _save_new(args.output, lambda filename: imageio.mimwrite(

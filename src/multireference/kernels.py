@@ -1,4 +1,4 @@
-"""Precision-preserving CUDA kernels for the reference F2LF sampler."""
+"""Precision-preserving CUDA kernels for the reference Multireference sampler."""
 
 from contextlib import contextmanager
 from functools import lru_cache
@@ -58,7 +58,7 @@ def _pointwise():
     import torch
 
     if any(os.environ.get(name) == "1" for name in ("TORCH_COMPILE_DISABLE", "TORCHDYNAMO_DISABLE")):
-        raise ValueError("The reference F2LF path requires Torch compilation")
+        raise ValueError("The reference Multireference path requires Torch compilation")
     configure_environment()
     rotate, scale_shift, gate = (
         torch.compile(function, fullgraph=True, dynamic=True, options={"emulate_precision_casts": True})
