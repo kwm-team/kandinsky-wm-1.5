@@ -51,18 +51,7 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_text_features(args, device):
-    if args.text_features is not None:
-        from safetensors.torch import load_file
-
-        tensors = load_file(args.text_features)
-        return tensors["tokens"].to(device), tensors["pooled"].to(device)
-
-    import json
-    import torch
-
-    from ucpe.pipeline import TextEncoder
-
+def read_caption(args):
     caption = (
         args.prompt_file.read_text(encoding="utf-8").strip()
         if args.prompt_file
@@ -70,19 +59,41 @@ def load_text_features(args, device):
     )
     if not caption:
         raise ValueError("Provide a non-empty caption")
+    return caption
+
+
+def load_text_encoder(args, device):
+    import json
+
+    from ucpe.pipeline import TextEncoder
+
     weights = args.text_weights or args.weights / "text"
     config = json.loads((weights / "config.json").read_text(encoding="utf-8"))
     if config.get("format") not in ("kwm-av-ar-text", "kwm-av-piflow-text", "kwm-av-ucpe"):
         raise ValueError("Expected AR or UCPE text assets and config")
-    encoder = TextEncoder({**config["qwen"], "max_length": 256}, weights, device)
-    # The standalone stand encoder evaluates CLIP in full FP32, then caches both
-    # features as FP16 and restores them in FP32 for the transformer.
+    return TextEncoder({**config["qwen"], "max_length": 256}, weights, device)
+
+
+def encode_caption(encoder, caption):
+    import torch
+
+    # Match the stand encoder's FP32 CLIP and FP16 feature cache.
     precision = torch.get_float32_matmul_precision()
     torch.set_float32_matmul_precision("highest")
     try:
         return tuple(feature.to(torch.float16).float() for feature in encoder(caption))
     finally:
         torch.set_float32_matmul_precision(precision)
+
+
+def load_text_features(args, device):
+    if args.text_features is not None:
+        from safetensors.torch import load_file
+
+        tensors = load_file(args.text_features)
+        return tensors["tokens"].to(device), tensors["pooled"].to(device)
+
+    return encode_caption(load_text_encoder(args, device), read_caption(args))
 
 
 def main():

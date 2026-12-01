@@ -19,9 +19,9 @@ Qwen caption encoding uses FlashAttention 2. Install the Hopper extension to use
 
 ## Drive with the keyboard
 
-The English AR interface has keyboard controls, pause, restart, a speed limit,
-and fullscreen. Driving uses the AIJ free-driving bicycle model at 120 Hz,
-sampled at 24 fps. The browser demo uses both AR transformers in the
+The keyboard demo opens on Kutuzovsky (P2). The starting image picker shows
+the calibrated frame used for the drive. Driving uses the AIJ free-driving
+bicycle model at 120 Hz, sampled at 24 fps. The browser demo uses both AR transformers in the
 `--realtime` profile: the base model handles steps 1–7 and the GAN-tuned model
 handles step 8.
 
@@ -44,8 +44,7 @@ for example `--world-up 0 0 1` for a Z-up track.
 unset TORCH_COMPILE_DISABLE TORCHDYNAMO_DISABLE
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 OMP_NUM_THREADS=1 \
   torchrun --standalone --nproc-per-node=8 scripts/demo_ar.py --realtime \
-  --weights weights/ar --image examples/reference.jpg \
-  --calibration examples/rollout.json --prompt-file examples/prompt.txt
+  --weights weights/ar
 ```
 
 The server binds to loopback. For a remote GPU host, open a tunnel on the
@@ -66,7 +65,23 @@ The eight-H100 profile delivered 24.00 fps over SSH in a steering test at
 generation throughput on your setup, append `--benchmark-chunks 24 --warmup-chunks 12`.
 To exercise the browser with a bounded run, append `--frames 384` instead.
 
-The AR checkpoint supports event prompts during driving. See the [tested driving prompts and example clip](../../examples/ar/prompt-effects/README.md).
+Open **Driving sensitivity** for steering response, camera translation and yaw.
+The **Advanced** section adjusts maximum curvature and lateral acceleration.
+Changes apply at the next generation chunk. **Reset sensitivity** restores
+the launch defaults.
+
+Open **Driving prompts** to choose a preset, edit its text, or assign a
+shortcut. Press **7** for Falling tree or **8** for Horse with the default
+bindings. An edit adds the action to the driving caption for about five
+seconds of generated video. The first use of custom text includes an encoding
+step. Press **R** to restart with the original caption. [Tested driving prompts and example clip](../../examples/ar/prompt-effects/README.md)
+
+For a calibrated start of your own, pass `--image`, `--calibration` and
+`--prompt-file` (or `--prompt`). A session launched with `--text-features`
+uses its precomputed caption for the whole drive.
+
+Real-time super-resolution can be applied on top of the base AR checkpoint.
+Release timing is TBD.
 
 ## Run a trajectory
 

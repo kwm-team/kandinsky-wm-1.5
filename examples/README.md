@@ -8,6 +8,7 @@
 | `straight.json`, `left.json`, `right.json`, `stationary.json` | Four 121-frame camera paths for the controlled UCPE comparison |
 | `rollout.json` | 145 camera poses for a multi-chunk AR replay |
 | `ar/long-drive/` | [Long autoregressive driving example](../README.md#autoregressive-continuation) |
+| `ar/kutuzovsky/` | Kutuzovsky P2 reference reconstructed from the stand’s startup latent, with its camera calibration and caption |
 | `ar/prompt-effects/` | [Tested driving prompts and a recording](ar/prompt-effects/README.md) |
 | `multireference/` | Multireference quickstart inputs and a three-path showcase with its own calibrated references and captions |
 | `base-av/` | Animated Base AV clips, conditioning frames and exact prompts |

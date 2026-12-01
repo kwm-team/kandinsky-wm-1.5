@@ -274,7 +274,7 @@ class ARRuntime:
 
     @torch.inference_mode()
     def generate(
-        self, poses, intrinsics, accepted_planes: int, *, reset_after: bool = False
+        self, poses, intrinsics, accepted_planes: int, *, reset_after: bool = False, text=None
     ):
         """Generate a full chunk and commit the visible prefix exactly once."""
         planes = self.solver.chunk_planes
@@ -290,6 +290,7 @@ class ARRuntime:
             )
         # A failed call may have advanced the RNG or partially committed the cache.
         self._ready = False
+        text = self.text if text is None else text
         stream = self.stream
         if self.cursor + planes >= len(stream.poses):
             self.compact_poses()
@@ -305,7 +306,7 @@ class ARRuntime:
                     self.borrow_final_context()
                     reader = self.final_stream
                 grid = reader.call(
-                    value, sigma, self.text, use_ucpe=self.read_camera_levels[index - 1]
+                    value, sigma, text, use_ucpe=self.read_camera_levels[index - 1]
                 ).float().reshape(planes, self.solver.grid_points, -1)
                 value = value.reshape(planes, -1)
                 if self.rollout_weights is not None:
@@ -329,7 +330,7 @@ class ARRuntime:
                     self.device,
                     advance_gauge=False,
                 )
-            stream.call(value[:accepted_planes], 0.0, self.text, mode="commit")
+            stream.call(value[:accepted_planes], 0.0, text, mode="commit")
             stream.committed()
         self.cursor += accepted_planes
         if reset_after:

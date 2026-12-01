@@ -15,11 +15,14 @@ import time
 from .demo_control import Drive, Layout, center_crop, local_device_index, read_rgb, resize_intrinsics, write_rgb
 
 
+_KUTUZOVSKY = Path(__file__).resolve().parents[2] / "examples/ar/kutuzovsky"
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--weights", type=Path, required=True)
-    parser.add_argument("--image", type=Path, required=True)
-    parser.add_argument("--calibration", type=Path, required=True, help="Trajectory JSON supplying frame zero and camera intrinsics")
+    parser.add_argument("--image", type=Path, help="Use a custom calibrated start image")
+    parser.add_argument("--calibration", type=Path, help="JSON supplying frame zero and camera intrinsics for --image")
     spatial = parser.add_mutually_exclusive_group()
     spatial.add_argument("--size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="Resize the startup image and calibration")
     spatial.add_argument("--crop", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="Center-crop the startup image and shift its camera intrinsics")
@@ -28,7 +31,7 @@ def parse_args(argv=None):
                         help="World vertical for leveled driving; defaults to the startup camera's up direction")
     parser.add_argument("--prime-chunks", type=int, help="Warm up live generation before enabling controls")
     parser.add_argument("--reset-frames", type=int, help="Override the AR history reset interval in output frames")
-    prompt = parser.add_mutually_exclusive_group(required=True)
+    prompt = parser.add_mutually_exclusive_group()
     prompt.add_argument("--prompt")
     prompt.add_argument("--prompt-file", type=Path)
     prompt.add_argument("--text-features", type=Path)
@@ -55,6 +58,17 @@ def parse_args(argv=None):
     parser.add_argument("--benchmark-chunks", type=int, help="Measure this many chunks without display pacing")
     parser.add_argument("--warmup-chunks", type=int, default=3)
     args = parser.parse_args(argv)
+    if (args.image is None) != (args.calibration is None):
+        parser.error("--image and --calibration must be supplied together")
+    args.kutuzovsky = args.image is None
+    if args.kutuzovsky:
+        args.image = _KUTUZOVSKY / "reference.jpg"
+        args.calibration = _KUTUZOVSKY / "calibration.json"
+        args.world_up = args.world_up or (0, 0, 1)
+    if args.prompt is None and args.prompt_file is None and args.text_features is None:
+        if not args.kutuzovsky:
+            parser.error("A custom start requires --prompt, --prompt-file or --text-features")
+        args.prompt_file = _KUTUZOVSKY / "prompt.txt"
     if args.realtime:
         if args.backend != "flash3" or args.vae_device not in (None, 7) or args.sr_config is not None:
             parser.error("--realtime requires FlashAttention 3, TurboVAE on GPU 7 and live SR off")
@@ -161,16 +175,25 @@ def prepare_inputs(args, image, layout, rank, device, distributed):
     import torch
     import torch.distributed as dist
 
-    from .cli import load_text_features
+    from .cli import encode_caption, load_text_encoder, load_text_features, read_caption
+    from .demo_prompts import PRESETS, cached_encoder
     from .codec import VideoCodec
 
     startup = torch.empty((1, image.height // 8, image.width // 8, 16))
     tokens = torch.zeros((256, 3584))
     pooled = torch.empty(768)
     count = torch.zeros(1, dtype=torch.int64)
-    codec = None
+    codec = encode = None
     if rank == layout.vae:
-        features, caption = load_text_features(args, device)
+        if args.text_features is None and args.benchmark_chunks is None:
+            baseline = read_caption(args)
+            encoder = load_text_encoder(args, device)
+            features, caption = encode_caption(encoder, baseline)
+            encode = cached_encoder(encoder, baseline, device)
+            for _, _, action in PRESETS:
+                encode(action)
+        else:
+            features, caption = load_text_features(args, device)
         count.fill_(len(features))
         tokens[: len(features)].copy_(features)
         pooled.copy_(caption.reshape(768))
@@ -182,7 +205,7 @@ def prepare_inputs(args, image, layout, rank, device, distributed):
     if distributed:
         for value in (startup, count, tokens, pooled):
             dist.broadcast(value, src=layout.vae)
-    return startup.to(device), (tokens[: int(count.item())].to(device), pooled.to(device)), codec
+    return startup.to(device), (tokens[: int(count.item())].to(device), pooled.to(device)), codec, encode
 
 
 def load_dit(args, config, startup, trajectory, text, device, dit_group):
@@ -227,6 +250,7 @@ def dit_worker(runtime, config, intrinsics, layout, rank, control_group):
     planes = config.solver.chunk_planes
     message = torch.empty(planes * 16 + 2, dtype=torch.float64)
     leader = layout.dit[0]
+    text = None
     while True:
         if rank == leader:
             dist.recv(message, src=layout.vae)
@@ -235,15 +259,29 @@ def dit_worker(runtime, config, intrinsics, layout, rank, control_group):
         accepted, reset = map(int, message[-2:].tolist())
         if not accepted:
             return
-        if accepted < 0:
+        if accepted == -1:
+            text = None
             runtime.reset()
             continue
-        generated = runtime.generate(message[:-2].view(planes, 4, 4), intrinsics, accepted, reset_after=bool(reset))
+        if accepted == -2:
+            packed = torch.empty(3584 * reset + 768, dtype=torch.float32)
+            if rank == leader:
+                dist.recv(packed, src=layout.vae)
+            if control_group is not None:
+                dist.broadcast(packed, src=leader, group=control_group)
+            text = runtime.prepare_text((packed[:-768].view(reset, 3584), packed[-768:]))
+            continue
+        if accepted == -3:
+            text = None
+            continue
+        options = {} if text is None else {"text": text}
+        generated = runtime.generate(message[:-2].view(planes, 4, 4), intrinsics, accepted,
+                                     reset_after=bool(reset), **options)
         if rank == leader:
             dist.send(generated.cpu().contiguous(), dst=layout.vae)
 
 
-def publish_chunk(decoder, generated, window, super_resolve, quality, browser, device):
+def publish_chunk(decoder, generated, window, super_resolve, quality, browser, device, prompt=None):
     import torch
 
     from .demo_web import encode_jpeg
@@ -259,7 +297,7 @@ def publish_chunk(decoder, generated, window, super_resolve, quality, browser, d
         jpegs = [encode_jpeg(rgb, quality) for rgb in frames]
         encoded = time.monotonic()
         if browser is not None:
-            browser.enqueue(jpegs)
+            browser.enqueue(jpegs, prompt)
     return {
         "frames": len(jpegs),
         "vae_s": decoded - started,
@@ -269,12 +307,13 @@ def publish_chunk(decoder, generated, window, super_resolve, quality, browser, d
     }
 
 
-def controller(args, config, trajectory, image, startup, codec, layout, device, runtime, intrinsics, sr_group):
+def controller(args, config, trajectory, image, startup, codec, layout, device, runtime, intrinsics, sr_group, encode):
     import numpy as np
     import torch
     import torch.distributed as dist
 
     from .codec import OverlapDecoder
+    from .demo_prompts import PromptEffects
     from .demo_web import Browser, Input, encode_jpeg
 
     benchmark = args.benchmark_chunks is not None
@@ -290,10 +329,29 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
             return receive_rgb(layout.sr, sr_group)
         return local_sr.apply(frames)
 
+    text = None
+
+    def signal(command, detail=0):
+        message = torch.zeros(planes * 16 + 2, dtype=torch.float64)
+        message[-2:] = torch.tensor((command, detail))
+        dist.send(message, dst=layout.dit[0])
+
+    def change_text(features):
+        nonlocal text
+        if runtime is not None:
+            text = runtime.prepare_text(features) if features else None
+        elif features:
+            tokens, pooled = features
+            signal(-2, len(tokens))
+            dist.send(torch.cat((tokens.flatten(), pooled)), dst=layout.dit[0])
+        else:
+            signal(-3)
+
     def generate(window):
         poses = torch.from_numpy(window.poses)
         if runtime is not None:
-            generated = runtime.generate(poses, intrinsics, window.accepted_planes, reset_after=window.reset_after)
+            generated = runtime.generate(poses, intrinsics, window.accepted_planes,
+                                         reset_after=window.reset_after, text=text)
             torch.cuda.current_stream(device).synchronize()
             return generated
         signal = poses.new_tensor((window.accepted_planes, window.reset_after))
@@ -303,13 +361,12 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
         return result
 
     def rewind():
-        nonlocal decoder
+        nonlocal decoder, text
         if runtime is not None:
+            text = None
             runtime.reset()
         else:
-            command = torch.zeros(planes * 16 + 2, dtype=torch.float64)
-            command[-2] = -1
-            dist.send(command, dst=layout.dit[0])
+            signal(-1)
         drive.reset()
         decoder = OverlapDecoder(codec, startup if runtime is not None else startup.cpu())
 
@@ -332,9 +389,16 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
     samples, pending = [], None
     try:
         browser_context = nullcontext(None) if benchmark else Browser(
-            args.host, args.port, width=image.width, height=image.height, final_gan=args.final_gan
+            args.host, args.port, width=image.width, height=image.height, final_gan=args.final_gan,
+            motion=drive.motion, start_label="Kutuzovsky (P2)" if args.kutuzovsky else "Launch image",
+            prompts=encode is not None,
         )
-        with browser_context as browser, ThreadPoolExecutor(max_workers=1) as worker:
+        with (
+            browser_context as browser,
+            ThreadPoolExecutor(max_workers=1) as worker,
+            ThreadPoolExecutor(max_workers=1) as prompt_worker,
+        ):
+            effects = PromptEffects(encode, prompt_worker) if encode is not None else None
             if browser is not None:
                 opening_frame = encode_jpeg(np.asarray(image), args.jpeg_quality)
                 browser.publish(opening_frame)
@@ -358,10 +422,20 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
                         if pending is not None:
                             finish(pending)
                             pending = None
+                        if effects is not None:
+                            effects.clear()
                         rewind()
                         browser.new_drive(opening_frame)
                         continue
-                    window = drive.next_window(controls.keys, frame_limit=args.frames, max_speed_kmh=controls.speed_limit)
+                    if effects is not None:
+                        features, failed = effects.advance(controls.prompt)
+                        if failed is not None:
+                            browser.resolve_prompt(failed, failed=True)
+                        if features is not None:
+                            change_text(features)
+                    window = drive.next_window(controls.keys, frame_limit=args.frames, max_speed_kmh=controls.speed_limit,
+                                               motion=controls.motion if browser is not None else None)
+                    active_prompt = effects.generated(window.accepted_planes * 4) if effects is not None else None
                     if browser is not None:
                         browser.set_speed(drive.speed_kmh)
                     start = time.monotonic()
@@ -371,7 +445,7 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
                         finish(pending)
                     inputs = (
                         decoder, generated, window, enhance if args.sr_config else None,
-                        args.jpeg_quality, browser, device,
+                        args.jpeg_quality, browser, device, active_prompt,
                     )
                     result = publish_chunk(*inputs) if runtime is not None else worker.submit(publish_chunk, *inputs)
                     pending = index, start, inference_time, result
@@ -386,8 +460,7 @@ def controller(args, config, trajectory, image, startup, codec, layout, device, 
                     finish(pending)
     finally:
         if runtime is None:
-            stop = torch.zeros(planes * 16 + 2, dtype=torch.float64)
-            dist.send(stop, dst=layout.dit[0])
+            signal(0)
         if remote_sr:
             transfer_rgb(None, layout.sr, sr_group)
         if local_sr is not None:
@@ -443,7 +516,7 @@ def main(argv=None):
     config = load_configuration(args.weights / "config.json")
     if args.reset_frames is not None:
         config = replace(config, stream=replace(config.stream, reset_frames=args.reset_frames))
-    trajectory = load_trajectory(args.calibration)
+    trajectory = load_trajectory(args.calibration, startup_only=True)
     with Image.open(args.image) as source:
         image = source.convert("RGB")
     if trajectory.image_size is not None and image.size != trajectory.image_size:
@@ -478,14 +551,14 @@ def main(argv=None):
         sr_group = (dist.new_group([layout.vae, layout.sr], backend="gloo", timeout=control_timeout)
                     if layout.sr != layout.vae else None)
         with torch.inference_mode():
-            startup, text, codec = prepare_inputs(args, image, layout, rank, device, world > 1)
+            startup, text, codec, encode = prepare_inputs(args, image, layout, rank, device, world > 1)
             intrinsics = torch.from_numpy(trajectory.intrinsics[0]).to(device).expand(config.solver.chunk_planes, -1, -1)
             runtime = load_dit(args, config, startup, trajectory, text, device, dit_group) if rank in layout.dit else None
             print(f"Rank {rank} on {torch.cuda.get_device_name(device)} ready", flush=True)
             if world > 1:
                 dist.barrier()
             if rank == layout.vae:
-                controller(args, config, trajectory, image, startup, codec, layout, device, runtime, intrinsics, sr_group)
+                controller(args, config, trajectory, image, startup, codec, layout, device, runtime, intrinsics, sr_group, encode)
             elif rank in layout.dit:
                 try:
                     with torch.autocast("cuda", dtype=torch.bfloat16):

@@ -93,9 +93,11 @@ class GraphReader:
     def __call__(self, value, level, text, slot=0, mode="read", anchor=False, *, differentiable=False, use_ucpe=True):
         if slot or mode != "read" or anchor or differentiable:
             return self.eager(value, level, text, slot, mode, anchor, differentiable=differentiable, use_ucpe=use_ucpe)
-        if self.text is not text:
-            self.close()
+        if self.text is None:
             self.text = text
+        elif self.text is not text:
+            # Keep the warmed baseline graphs available after a temporary edit.
+            return self.eager(value, level, text, use_ucpe=use_ucpe)
         native = self.stream
         key = (len(native.ids), tuple(value.shape), use_ucpe)
         if key not in self.bundles:

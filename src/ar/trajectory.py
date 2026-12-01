@@ -27,13 +27,14 @@ class Window:
     reset_after: bool
 
 
-def load_trajectory(path: Path) -> Trajectory:
+def load_trajectory(path: Path, *, startup_only: bool = False) -> Trajectory:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or data.get("fps") != 24:
         raise ValueError("Expected a trajectory sampled at 24 fps")
     poses = np.asarray(data.get("camera_to_world"), dtype=np.float64)
-    if poses.ndim != 3 or poses.shape[1:] != (4, 4) or len(poses) < 5:
-        raise ValueError("camera_to_world must contain at least five 4x4 matrices")
+    minimum = 1 if startup_only else 5
+    if poses.ndim != 3 or poses.shape[1:] != (4, 4) or len(poses) < minimum:
+        raise ValueError(f"camera_to_world must contain at least {minimum} 4x4 matrices")
     if (len(poses) - 1) % 4:
         raise ValueError(
             "Trajectory must contain frame zero plus a multiple of four output frames"

@@ -31,6 +31,22 @@ button.primary{background:var(--green);color:#182112;border-color:var(--green);m
 .settings{padding:12px 0 0;color:var(--muted);gap:12px 20px;min-height:44px}
 .settings label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 input{accent-color:var(--green)}
+select,textarea{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+textarea{display:block;width:100%;resize:vertical;min-height:53px}
+.settings-panels{display:grid;gap:10px;margin-top:16px}
+.settings-panels details{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:11px 14px}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.panel-grid label{display:grid;gap:3px;color:var(--muted)}
+.motion-value{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.prompt-row{display:grid;grid-template-columns:70px minmax(115px,150px) minmax(0,1fr);gap:8px;align-items:start;margin-top:8px}
+.prompt-row label{display:grid;gap:4px;color:var(--muted)}
+.prompt-row select{width:100%}
+#prompt-state{position:absolute;bottom:16px;right:16px;max-width:65%;padding:8px 12px;border-radius:8px;background:#0d1114dc;color:var(--green);font-weight:600}
+#prompt-state:empty{display:none}
+#prompt-guide a,.settings-panels a{color:var(--green)}
+#prompt-guide{margin:5px 0;color:var(--muted)}
+@media(max-width:620px){.prompt-row{grid-template-columns:70px minmax(0,1fr)}.prompt-row label:last-child{grid-column:1/-1}#prompt-state{bottom:8px;right:8px}}
 .key-guide{gap:8px 15px;flex-wrap:wrap;margin-top:13px;color:var(--muted)}
 .key-guide[hidden]{display:none}
 kbd{display:inline-grid;place-content:center;min-width:25px;height:24px;padding:0 5px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--panel);font:12px ui-monospace,monospace}
@@ -45,12 +61,14 @@ kbd[data-held="true"]{background:var(--green);color:#182112;border-color:var(--g
   <img id="stream" src="/stream" alt="World model driving stream">
   <img id="poster" src="/frame.jpg" alt="" aria-hidden="true">
   <div class="readout"><output id="speed" aria-label="Simulated speed">0</output> km/h</div>
+  <div id="prompt-state" role="status"></div>
 </div>
 <div class="toolbar">
   <div class="actions"><button id="drive" class="primary" disabled>Start drive</button><button id="reset" disabled>Restart</button></div>
   <button id="fullscreen" type="button" aria-pressed="false">Fullscreen</button>
 </div>
 <div class="settings">
+  <label for="start">Starting image <select id="start" disabled></select></label>
   <label for="limit">Speed limit <input id="limit" type="range" min="20" max="200" value="30"><output id="limit-value">30 km/h</output></label>
   <label><input id="show-controls" type="checkbox" checked> Show controls</label>
 </div>
@@ -61,11 +79,29 @@ kbd[data-held="true"]{background:var(--green);color:#182112;border-color:var(--g
   <span><kbd>Space</kbd> Start or pause</span>
   <span><kbd>R</kbd> Restart</span>
 </div>
+<div class="settings-panels">
+  <details id="motion-panel" hidden>
+    <summary>Driving sensitivity</summary>
+    <div class="panel-grid" id="motion"></div>
+    <details><summary>Advanced</summary><div class="panel-grid" id="motion-advanced"></div></details>
+    <button id="motion-reset" type="button">Reset sensitivity</button>
+  </details>
+  <details id="prompt-panel" hidden>
+    <summary>Driving prompts</summary>
+    <p id="prompt-guide">Choose a tested preset or write an action to add to the driving caption. Press its key during a drive to apply the action for about five seconds.</p>
+    <div id="prompt-shortcuts"></div>
+  </details>
+</div>
 </main>
 <script>
 const byId = id => document.getElementById(id);
 const drivingKeys = {KeyW:"forward", KeyS:"brake", KeyA:"left", KeyD:"right"};
 const held = new Set();
+const motion = {};
+const shortcuts = [];
+const shortcutSlots = ["7", "8", "9", "0"];
+const availableKeys = [..."0123456789BCEFGHIJKLMNOPQTUVXYZ"];
+const shortcutStorage = "ar-drive-prompt-shortcuts";
 const drive = byId("drive");
 const restart = byId("reset");
 const limit = byId("limit");
@@ -73,7 +109,7 @@ const viewport = byId("viewport");
 const poster = byId("poster");
 let running = false, ready = false, sending = false, dirty = false, resetPending = false, resetting = false;
 let previousFrame = null, driveStartsAt = 0, lastFrameTime = 0, lastRateTime = 0;
-let samples = [];
+let samples = [], driveSession = 0;
 
 function reflectKeys() {
   for (const element of document.querySelectorAll("kbd[data-key]")) {
@@ -87,7 +123,7 @@ async function sendInput() {
   resetPending = false;
   try {
     const response = await fetch("/keys", {method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({running, keys:[...held].map(key => drivingKeys[key]), speed_limit:Number(limit.value), reset})});
+      body:JSON.stringify({running, keys:[...held].map(key => drivingKeys[key]), speed_limit:Number(limit.value), reset, motion})});
     if (!response.ok) throw Error();
   } catch (_) {
     running = false;
@@ -100,12 +136,140 @@ async function sendInput() {
     if (dirty) { dirty = false; sendInput(); }
   }
 }
+function mountSettings(data) {
+  const start = byId("start");
+  start.add(new Option(data.start, data.start, true, true));
+  start.disabled = false;
+
+  const resetMotion = [];
+  for (const entry of data.motion) {
+    const label = document.createElement("label");
+    const title = document.createElement("span");
+    const value = document.createElement("output");
+    const slider = document.createElement("input");
+    value.className = "motion-value";
+    title.append(entry.label, value);
+    Object.assign(slider, {type:"range", min:entry.min, max:entry.max, step:entry.step,
+                           id:entry.name});
+    value.htmlFor = slider.id;
+    label.htmlFor = slider.id;
+    label.append(title, slider);
+    const digits = entry.step < .01 ? 3 : 2;
+    const reset = () => {
+      slider.value = entry.default;
+      value.textContent = entry.default.toFixed(digits);
+      delete motion[entry.name];
+    };
+    slider.addEventListener("input", () => {
+      motion[entry.name] = slider.valueAsNumber;
+      value.textContent = slider.valueAsNumber.toFixed(digits);
+      if (running) sendInput();
+    });
+    reset();
+    resetMotion.push(reset);
+    const advanced = ["max_curvature", "lateral_limit"].includes(entry.name);
+    byId(advanced ? "motion-advanced" : "motion").append(label);
+  }
+  byId("motion-reset").addEventListener("click", () => {
+    resetMotion.forEach(reset => reset());
+    if (running) sendInput();
+  });
+  byId("motion-panel").hidden = false;
+  if (!data.prompts.length) return;
+
+  let saved = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(shortcutStorage));
+    if (Array.isArray(stored)) saved = stored;
+  } catch (_) {}
+  function updateKeys() {
+    for (const shortcut of shortcuts) {
+      for (const option of shortcut.key.options) {
+        option.disabled = !!option.value && shortcuts.some(other => other !== shortcut && other.key.value === option.value);
+      }
+    }
+  }
+  function save() {
+    updateKeys();
+    try {
+      localStorage.setItem(shortcutStorage, JSON.stringify(shortcuts.map(({key, text}) =>
+        ({key:key.value, text:text.value}))));
+    } catch (_) {}
+  }
+  function field(title, control) {
+    const label = document.createElement("label");
+    label.append(title, control);
+    return label;
+  }
+  const used = new Set();
+  for (const [index, defaultKey] of shortcutSlots.entries()) {
+    const row = document.createElement("div");
+    row.className = "prompt-row";
+    const key = document.createElement("select");
+    key.setAttribute("aria-label", `Shortcut ${index + 1} key`);
+    key.add(new Option("Off", ""));
+    availableKeys.forEach(code => key.add(new Option(code, code)));
+    const preset = document.createElement("select");
+    preset.setAttribute("aria-label", `Shortcut ${index + 1} preset`);
+    preset.add(new Option("Custom", ""));
+    for (const [code, label] of data.prompts) preset.add(new Option(label, code));
+    const text = document.createElement("textarea");
+    text.setAttribute("aria-label", `Shortcut ${index + 1} prompt text`);
+    text.rows = 2;
+    text.maxLength = data.prompt_max_length;
+    text.placeholder = "Describe an event on the road";
+    const stored = saved[index];
+    const restoredKey = stored?.key === "" || availableKeys.includes(stored?.key) ? stored.key : defaultKey;
+    key.value = used.has(restoredKey) ? "" : restoredKey;
+    used.add(key.value);
+    text.value = typeof stored?.text === "string"
+      ? stored.text.slice(0, text.maxLength)
+      : data.prompts.find(([code]) => code === defaultKey)?.[2] ?? "";
+    function matchPreset() {
+      preset.value = data.prompts.find(([, , action]) => action === text.value.trim())?.[0] ?? "";
+    }
+    matchPreset();
+    preset.addEventListener("change", () => {
+      const action = data.prompts.find(([code]) => code === preset.value)?.[2];
+      if (action) text.value = action;
+      save();
+    });
+    text.addEventListener("input", () => { matchPreset(); save(); });
+    key.addEventListener("change", save);
+    shortcuts.push({key, preset, text});
+    row.append(field("Key", key), field("Preset", preset), field("Action", text));
+    byId("prompt-shortcuts").append(row);
+  }
+  updateKeys();
+  byId("prompt-panel").hidden = false;
+}
+
+let promptSubmission = Promise.resolve();
+function triggerPrompt(key) {
+  const shortcut = shortcuts.find(item => item.key.value === key && item.text.value.trim());
+  if (!shortcut) return;
+  const label = shortcut.preset.value ? shortcut.preset.selectedOptions[0].text : `Custom (${key})`;
+  const text = shortcut.text.value.trim();
+  const session = driveSession;
+  promptSubmission = promptSubmission.then(async () => {
+    if (!running || resetting || session !== driveSession) return;
+    const response = await fetch("/prompt", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({label, text}), signal:AbortSignal.timeout(2500),
+    });
+    if (!response.ok) throw Error();
+  }).catch(() => {
+    byId("prompt-state").textContent = "Could not queue the prompt";
+  });
+}
+
 function setStatus(label, state = "") {
   const status = byId("status");
   if (status.textContent !== label) status.textContent = label;
   status.dataset.state = state;
 }
 function pause() {
+  driveSession += 1;
   running = false;
   held.clear();
   reflectKeys();
@@ -149,13 +313,16 @@ document.addEventListener("fullscreenchange", () => {
   byId("fullscreen").textContent = fullscreen ? "Exit fullscreen" : "Fullscreen";
 });
 addEventListener("keydown", event => {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.target.closest?.("input, button, textarea, select")) return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.target.isContentEditable ||
+      event.target.closest?.("input, button, textarea, select, summary")) return;
   if (event.code === "Space" || event.code === "KeyR") {
     event.preventDefault();
     if (!event.repeat) (event.code === "Space" ? toggleDrive : resetDrive)();
   } else if (drivingKeys[event.code]) {
     event.preventDefault();
     if (running && !event.repeat) { held.add(event.code); reflectKeys(); sendInput(); }
+  } else if (running && !event.repeat && /^(Key[A-Z]|Digit[0-9])$/.test(event.code)) {
+    triggerPrompt(event.code.slice(-1));
   }
 });
 addEventListener("keyup", event => {
@@ -170,6 +337,9 @@ async function refresh() {
     const response = await fetch("/status", {cache:"no-store", signal:AbortSignal.timeout(1500)});
     if (!response.ok) throw Error();
     const data = await response.json();
+    const promptState = data.prompt_error || (data.prompt_pending ? `Preparing ${data.prompt_pending}` : data.prompt_active || "");
+    const promptReadout = byId("prompt-state");
+    if (promptReadout.textContent !== promptState) promptReadout.textContent = promptState;
     const now = performance.now();
     if (previousFrame !== null && data.frame !== previousFrame) lastFrameTime = now;
     if (running && lastFrameTime && now - lastFrameTime < 1000) {
@@ -209,7 +379,18 @@ async function refresh() {
     setTimeout(refresh, 300);
   }
 }
-refresh();
+async function initialize() {
+  try {
+    const response = await fetch("/settings", {cache:"no-store", signal:AbortSignal.timeout(1500)});
+    if (!response.ok) throw Error();
+    mountSettings(await response.json());
+    refresh();
+  } catch (_) {
+    setStatus("Connecting");
+    setTimeout(initialize, 750);
+  }
+}
+initialize();
 </script>
 </body>
 </html>

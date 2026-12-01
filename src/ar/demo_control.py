@@ -47,14 +47,23 @@ class Vehicle:
     steer: float = 0.
 
 
-def bicycle_tick(state, keys, speed_limit):
+@dataclass(frozen=True)
+class Motion:
+    steering_response: float = 1.
+    translation_scale: float = 1.
+    rotation_scale: float = 1.
+    max_curvature: float = math.tan(.5) / 2.7
+    lateral_limit: float = 30.
+
+
+def bicycle_tick(state, keys, speed_limit, motion=Motion()):
     """Integrate one 120 Hz keyboard-control tick."""
     dt = 1 / 120
     wheelbase = 2.7
-    lateral_limit = 30.
+    lateral_limit = motion.lateral_limit
     turn = int("left" in keys) - int("right" in keys)
-    steer_limit = min(.5, math.atan(lateral_limit * wheelbase / max(state.speed**2, 1e-12)))
-    rate = .7 if turn else .9
+    steer_limit = math.atan(wheelbase * min(motion.max_curvature, lateral_limit / max(state.speed**2, 1e-12)))
+    rate = (.7 if turn else .9) * motion.steering_response
     steer = state.steer + float(np.clip(turn * steer_limit - state.steer, -rate * dt, rate * dt))
     if "brake" in keys or state.speed > speed_limit:
         acceleration = -6.
@@ -87,8 +96,7 @@ class Drive:
             raise ValueError("The camera must face along the driving plane")
         forward /= np.linalg.norm(forward)
         self.basis = np.column_stack((forward, np.cross(up, forward), up))
-        self.translation_scale = translation_scale
-        self.rotation_scale = rotation_scale
+        self.motion = Motion(translation_scale=translation_scale, rotation_scale=rotation_scale)
         self.origin = self.pose[:3, 3].copy()
         self.reset_frames = reset_frames
         self.chunk_planes = chunk_planes
@@ -105,7 +113,8 @@ class Drive:
         self.virtual_position = np.zeros(2)
         self.virtual_yaw = 0.
 
-    def next_window(self, keys, frame_limit=None, *, max_speed_kmh=30.):
+    def next_window(self, keys, frame_limit=None, *, max_speed_kmh=30., motion=None):
+        motion = self.motion if motion is None else motion
         visible = min(
             self.chunk_planes * 4,
             self.reset_frames - self.frame % self.reset_frames,
@@ -120,12 +129,12 @@ class Drive:
         for index in range(1, self.chunk_planes * 4 + 1):
             previous = state
             for _ in range(5):
-                state = bicycle_tick(state, keys, max_speed_kmh / 3.6)
+                state = bicycle_tick(state, keys, max_speed_kmh / 3.6, motion)
             turn = math.remainder(state.yaw - previous.yaw, math.tau)
             distance = math.hypot(state.x - previous.x, state.y - previous.y) / np.sinc(turn / math.tau)
-            virtual_turn = turn * self.rotation_scale
+            virtual_turn = turn * motion.rotation_scale
             middle = yaw + virtual_turn / 2
-            arc = self.translation_scale * distance * np.sinc(virtual_turn / math.tau)
+            arc = motion.translation_scale * distance * np.sinc(virtual_turn / math.tau)
             position += arc * np.array((math.cos(middle), math.sin(middle)))
             yaw += virtual_turn
             if index == visible:

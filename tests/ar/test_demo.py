@@ -120,24 +120,33 @@ def test_realtime_profile_selects_dedicated_decoder_and_final_gan():
 
 def test_dit_worker_waits_for_browser_commands_on_the_cpu_group(monkeypatch):
     control_group = object()
-    commands = iter(((4, 1), (-1, 0), (0, 0)))
+    commands = iter(((4, 1), (-2, 1), (4, 0), (-3, 0), (4, 0), (-1, 0), (0, 0)))
     events = []
 
     def broadcast(message, src, *, group):
         assert message.device.type == "cpu" and src == 0
         assert group is control_group
-        message.zero_()
-        message[-2:] = torch.tensor(next(commands))
+        if message.dtype == torch.float32:
+            message.fill_(2)
+        else:
+            message.zero_()
+            message[-2:] = torch.tensor(next(commands))
 
-    def generate(poses, intrinsics, accepted, *, reset_after):
+    def prepare_text(features):
+        tokens, pooled = features
+        assert tokens.shape == (1, 3584) and pooled.shape == (768,)
+        assert tokens.min() == 2 and pooled.min() == 2
+        return "edit"
+
+    def generate(poses, intrinsics, accepted, *, reset_after, text=None):
         assert poses.device.type == "cpu" and poses.shape == (4, 4, 4)
-        events.append((accepted, reset_after))
+        events.append((accepted, reset_after, text))
 
     monkeypatch.setattr(torch.distributed, "broadcast", broadcast)
-    runtime = SimpleNamespace(generate=generate, reset=lambda: events.append("reset"))
+    runtime = SimpleNamespace(generate=generate, prepare_text=prepare_text, reset=lambda: events.append("reset"))
     config = SimpleNamespace(solver=SimpleNamespace(chunk_planes=4))
     dit_worker(runtime, config, None, Layout((0, 1), 2, 2), 1, control_group)
-    assert events == [(4, True), "reset"]
+    assert events == [(4, True, None), (4, False, "edit"), (4, False, None), "reset"]
 
 
 def test_browser_restart_invalidates_queued_frames_and_clears_speed():
@@ -258,3 +267,89 @@ def test_single_timestep_packing_preserves_inputs_and_labels_optimized_layout():
     assert captured[1][1]["carla_single_timestep"]
     assert "rf_text_run_frames" not in captured[1][1]
     assert torch.equal(captured[0][1]["rf_time_idx"]["text"], captured[1][1]["rf_time_idx"]["text"])
+
+
+def test_default_kutuzovsky_start_keeps_the_calibrated_anchor():
+    from ar.trajectory import load_trajectory
+
+    args = parse_args(["--weights", "ar"])
+    assert args.kutuzovsky and args.world_up == (0, 0, 1)
+    trajectory = load_trajectory(args.calibration, startup_only=True)
+    assert trajectory.camera_to_world.shape == (1, 4, 4)
+    with Image.open(args.image) as image:
+        assert image.size == trajectory.image_size == (768, 512)
+    assert args.prompt_file.read_text().strip()
+
+
+def test_motion_take_effect_on_the_next_camera_window():
+    from ar.demo_control import Motion
+
+    drive = Drive(np.eye(4))
+    keys = {"forward", "right"}
+    with_motion = drive.next_window(keys, motion=Motion(steering_response=3))
+    drive.reset()
+    default = drive.next_window(keys)
+    assert with_motion.poses[-1, 0, 2] > default.poses[-1, 0, 2]
+    drive.reset()
+    stationary = drive.next_window(keys, motion=Motion(translation_scale=0, rotation_scale=0))
+    np.testing.assert_array_equal(stationary.poses, np.repeat(np.eye(4)[None], 4, axis=0))
+
+
+def test_prompt_latest_wins_counts_generation_and_can_be_cleared():
+    from concurrent.futures import Future
+
+    from ar.demo_prompts import EFFECT_FRAMES, Prompt, PromptEffects
+
+    class Worker:
+        def submit(self, encode, text):
+            future = Future()
+            jobs.append((future, encode(text)))
+            return future
+
+    jobs = []
+    effects = PromptEffects(lambda text: (text,), Worker())
+    first = Prompt("First", "first")
+    second = Prompt("Second", "second")
+    assert effects.advance(first) == (None, None)
+    assert effects.advance(second) == (None, None)
+    jobs[0][0].set_result(jobs[0][1])
+    assert effects.advance(None) == (None, None)
+    jobs[1][0].set_result(jobs[1][1])
+    assert effects.advance(None) == (("second",), None)
+    assert effects.generated(EFFECT_FRAMES) == second
+    assert effects.advance(None) == ((), None)
+    assert effects.generated(16) is None
+
+    effects.advance(first)
+    effects.clear()
+    jobs[2][0].set_result(jobs[2][1])
+    assert effects.advance(None) == (None, None)
+
+
+def test_browser_submits_prompt_once_and_rejects_invalid_motion():
+    from urllib.error import HTTPError
+    from urllib.request import Request
+    import json
+
+    with Browser("127.0.0.1", 0, width=768, height=432, final_gan=True, prompts=True) as browser:
+        base = f"http://127.0.0.1:{browser.server.server_port}"
+
+        def post(path, values):
+            request = Request(base + path, json.dumps(values).encode(), {"Content-Type": "application/json"})
+            return urlopen(request, timeout=2)
+
+        with urlopen(base + "/settings", timeout=2) as response:
+            assert {row[1] for row in json.load(response)["prompts"]} == {"Falling tree", "Horse"}
+        with pytest.raises(HTTPError, match="409"):
+            post("/prompt", {"label": "Custom", "text": "A boulder rolls into view."})
+        browser.ready()
+        with pytest.raises(HTTPError, match="400"):
+            post("/keys", {"keys": [], "running": True, "motion": {"steering_response": -1}})
+        with post("/keys", {"keys": [], "running": True, "motion": {"steering_response": 2}}):
+            pass
+        with post("/prompt", {"label": "Custom", "text": "A boulder rolls into view."}):
+            pass
+        controls = browser.next_input()
+        assert controls.motion.steering_response == 2
+        assert controls.prompt.text == "A boulder rolls into view."
+        assert browser.next_input().prompt is None

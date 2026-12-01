@@ -1,6 +1,6 @@
 """Single-operator keyboard input and paced MJPEG streaming."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import io
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,9 +9,29 @@ from queue import Empty, Full, Queue
 from threading import Condition, Thread
 import time
 
+from .demo_control import Motion
+from .demo_prompts import MAX_PROMPT_LENGTH, PRESETS, Prompt
+
 
 _PAGE = Path(__file__).with_name("demo.html")
 _KEYS = frozenset(("forward", "brake", "left", "right"))
+_MOTION = {
+    "steering_response": ("Steering response", .25, 3., .05),
+    "translation_scale": ("Camera translation", 0., 2., .01),
+    "rotation_scale": ("Camera yaw", 0., 4., .01),
+    "max_curvature": ("Maximum curvature (1/m)", .05, .60, .001),
+    "lateral_limit": ("Lateral acceleration (m/s²)", 1., 50., .5),
+}
+
+
+def motion_settings(values, defaults):
+    if not isinstance(values, dict) or values.keys() - _MOTION.keys():
+        raise ValueError("Unknown motion setting")
+    for name, value in values.items():
+        _, low, high, _ = _MOTION[name]
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise ValueError("Invalid motion setting")
+    return replace(defaults, **values)
 
 
 @dataclass(frozen=True)
@@ -19,14 +39,23 @@ class Input:
     keys: frozenset[str] = frozenset()
     speed_limit: float = 30.
     reset: bool = False
+    motion: Motion = Motion()
+    prompt: Prompt | None = None
 
 
 class Browser:
-    def __init__(self, host, port, *, width, height, final_gan):
+    def __init__(self, host, port, *, width, height, final_gan, motion=Motion(),
+                 start_label="Launch image", prompts=False):
         self.condition = Condition()
         self.running = False
         self.received = 0.0
-        self.input = Input()
+        self.input = Input(motion=motion)
+        self.defaults = motion
+        self.start_label = start_label
+        self.prompts = prompts
+        self.prompt_pending = None
+        self.prompt_active = None
+        self.prompt_error = None
         self.reset_requested = False
         self.epoch = 0
         self.warming = True
@@ -45,7 +74,7 @@ class Browser:
                 pass
 
             def do_POST(self):
-                if self.path != "/keys":
+                if self.path not in ("/keys", "/prompt"):
                     self.send_error(404)
                     return
                 if self.headers.get("Sec-Fetch-Site") == "cross-site":
@@ -54,17 +83,23 @@ class Browser:
                 self.connection.settimeout(2.0)
                 try:
                     size = int(self.headers.get("Content-Length", "0"))
-                    if not 0 < size <= 256:
+                    if not 0 < size <= 8192:
                         raise ValueError()
                     data = json.loads(self.rfile.read(size))
-                    keys, running = data["keys"], data["running"]
-                    if not isinstance(keys, list) or type(running) is not bool:
-                        raise ValueError()
-                    reset = data.get("reset", False)
-                    limit = data.get("speed_limit", 30)
-                    if type(reset) is not bool or type(limit) not in (int, float) or not 20 <= limit <= 200:
-                        raise ValueError()
-                    browser.update(keys, running, speed_limit=limit, reset=reset)
+                    if self.path == "/prompt":
+                        if not browser.queue_prompt(data["label"], data["text"]):
+                            self.send_error(409)
+                            return
+                    else:
+                        keys, running = data["keys"], data["running"]
+                        if not isinstance(keys, list) or type(running) is not bool:
+                            raise ValueError()
+                        reset = data.get("reset", False)
+                        limit = data.get("speed_limit", 30)
+                        if type(reset) is not bool or type(limit) not in (int, float) or not 20 <= limit <= 200:
+                            raise ValueError()
+                        browser.update(keys, running, speed_limit=limit, reset=reset,
+                                       motion=data.get("motion", {}))
                 except (ValueError, KeyError, TypeError, TimeoutError):
                     self.send_error(400)
                     return
@@ -78,13 +113,14 @@ class Browser:
                     self.send_header("Cache-Control", "no-store")
                     self.end_headers()
                     self.wfile.write(_PAGE.read_bytes())
-                elif self.path == "/status":
+                elif self.path in ("/status", "/settings"):
+                    data = browser.status() if self.path == "/status" else browser.settings()
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
                     self.send_header("Cache-Control", "no-store")
                     self.end_headers()
                     try:
-                        self.wfile.write(json.dumps(browser.status()).encode())
+                        self.wfile.write(json.dumps(data).encode())
                     except ConnectionError:
                         pass
                 elif self.path.partition("?")[0] == "/frame.jpg":
@@ -149,12 +185,14 @@ class Browser:
         self.thread.join()
         self.player.join()
 
-    def update(self, keys, running, *, speed_limit=30., reset=False):
+    def update(self, keys, running, *, speed_limit=30., reset=False, motion=None):
         keys = frozenset(keys)
         if not keys <= _KEYS:
             raise ValueError("Unknown keyboard action")
+        motion = motion_settings(motion, self.defaults) if motion is not None else self.defaults
         with self.condition:
-            self.input = Input(keys, speed_limit)
+            self.input = replace(self.input, keys=keys, speed_limit=speed_limit, motion=motion,
+                                 prompt=None if reset else self.input.prompt)
             self.reset_requested |= reset
             self.running = running and not self.reset_requested and not self.warming
             self.received = time.monotonic()
@@ -165,7 +203,41 @@ class Browser:
             playing = self.running and time.monotonic() - self.received < .75
             return dict(warming=self.warming, warmup=self.warmup, running=playing,
                         resetting=self.reset_requested, speed=self.speed, frame=self.number,
-                        resolution=self.resolution, final_gan=self.final_gan)
+                        resolution=self.resolution, final_gan=self.final_gan,
+                        prompt_pending=self.prompt_pending.label if self.prompt_pending else None,
+                        prompt_active=self.prompt_active, prompt_error=self.prompt_error)
+
+    def settings(self):
+        return dict(
+            start=self.start_label,
+            prompts=PRESETS if self.prompts else [],
+            prompt_max_length=MAX_PROMPT_LENGTH,
+            motion=[dict(name=name, label=label, min=low, max=high, step=step,
+                         default=getattr(self.defaults, name))
+                    for name, (label, low, high, step) in _MOTION.items()],
+        )
+
+    def queue_prompt(self, label, text):
+        if not isinstance(label, str) or not isinstance(text, str):
+            raise ValueError("Invalid prompt")
+        label, text = label.strip(), text.strip()
+        if not 1 <= len(label) <= 48 or not 1 <= len(text) <= MAX_PROMPT_LENGTH:
+            raise ValueError("Invalid prompt length")
+        with self.condition:
+            if not self.prompts or not self.running or time.monotonic() - self.received >= .75:
+                return False
+            request = Prompt(label, text)
+            self.input = replace(self.input, prompt=request)
+            self.prompt_pending = request
+            self.prompt_error = None
+            return True
+
+    def resolve_prompt(self, request, *, failed=False):
+        with self.condition:
+            if self.prompt_pending is request:
+                self.prompt_pending = None
+                if failed:
+                    self.prompt_error = "Could not encode the prompt"
 
     def set_warmup(self, done, total):
         with self.condition:
@@ -180,7 +252,9 @@ class Browser:
             self.condition.wait_for(
                 lambda: self.reset_requested or (self.running and time.monotonic() - self.received < .75)
             )
-            return Input(self.input.keys, self.input.speed_limit, self.reset_requested)
+            controls = replace(self.input, reset=self.reset_requested)
+            self.input = replace(self.input, prompt=None)
+            return controls
 
     def publish(self, frame, *, epoch=None):
         with self.condition:
@@ -197,16 +271,17 @@ class Browser:
             self.reset_requested = False
             self.running = False
             self.speed = 0.
+            self.prompt_pending = self.prompt_active = self.prompt_error = None
             self.publish(frame)
 
     def set_speed(self, speed):
         with self.condition:
             self.speed = speed
 
-    def enqueue(self, frames):
+    def enqueue(self, frames, prompt=None):
         while not self.closed:
             try:
-                self.chunks.put((self.epoch, frames), timeout=0.2)
+                self.chunks.put((self.epoch, frames, prompt), timeout=0.2)
                 return
             except Full:
                 continue
@@ -218,7 +293,7 @@ class Browser:
         next_frame = time.monotonic()
         while not self.closed:
             try:
-                epoch, frames = self.chunks.get(timeout=0.2)
+                epoch, frames, prompt = self.chunks.get(timeout=0.2)
             except Empty:
                 continue
             try:
@@ -227,9 +302,13 @@ class Browser:
                         return
                     now = time.monotonic()
                     time.sleep(max(0.0, next_frame - now))
-                    if not self.publish(frame, epoch=epoch):
-                        next_frame = time.monotonic()
-                        break
+                    with self.condition:
+                        if not self.publish(frame, epoch=epoch):
+                            next_frame = time.monotonic()
+                            break
+                        self.prompt_active = prompt.label if prompt else None
+                        if prompt is not None:
+                            self.resolve_prompt(prompt)
                     next_frame = max(now, next_frame) + 1 / 24
             finally:
                 self.chunks.task_done()
