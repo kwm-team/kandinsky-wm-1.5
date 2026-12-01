@@ -177,7 +177,20 @@ Four continuations share a reference frame, prompt and seed. [Shared reference f
 
 A long driving scene continued by the AR checkpoint. The preview shows an excerpt at 10× playback speed. [Keyboard demo](src/ar/README.md#drive-with-the-keyboard)
 
-![Autoregressive driving scene preview](examples/ar/long-drive/preview.webp)
+The AR checkpoint also responds to prompts that introduce events while you drive. In the second clip, trees fall across the road. [Tested driving prompts](examples/ar/prompt-effects/README.md)
+
+<table>
+  <tbody>
+    <tr>
+      <td width="50%" valign="top"><strong>Long drive</strong></td>
+      <td width="50%" valign="top"><strong>Driving with prompt effects</strong></td>
+    </tr>
+    <tr>
+      <td width="50%" valign="top"><img src="examples/ar/long-drive/preview.webp" alt="Autoregressive driving scene preview" width="480"></td>
+      <td width="50%" valign="top"><a href="https://github.com/kwm-team/kandinsky-wm-1.5/raw/refs/heads/main/examples/ar/prompt-effects/prompt-effects.mp4"><img src="examples/ar/prompt-effects/preview.jpg" alt="Fallen trees across a city road" width="480"></a><br><a href="https://github.com/kwm-team/kandinsky-wm-1.5/raw/refs/heads/main/examples/ar/prompt-effects/prompt-effects.mp4">Watch the 10-second clip (MP4)</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Multireference endpoint control
 

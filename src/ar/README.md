@@ -66,6 +66,8 @@ The eight-H100 profile delivered 24.00 fps over SSH in a steering test at
 generation throughput on your setup, append `--benchmark-chunks 24 --warmup-chunks 12`.
 To exercise the browser with a bounded run, append `--frames 384` instead.
 
+The AR checkpoint supports event prompts during driving. See the [tested driving prompts and example clip](../../examples/ar/prompt-effects/README.md).
+
 ## Run a trajectory
 
 From the repository root, point the runner at the AR weight directory. The example uses the bundled text encoder and TurboVAE for video decoding.
