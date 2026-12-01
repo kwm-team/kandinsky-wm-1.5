@@ -82,8 +82,8 @@ class MultireferencePipeline:
         if self.device.type != "cuda" or not torch.cuda.is_available() or torch.cuda.get_device_capability(self.device)[0] != 9:
             raise ValueError("The reference Multireference path requires an NVIDIA Hopper GPU")
         self.config = json.loads((self.weights / "config.json").read_text(encoding="utf-8"))
-        # Keep the wire identifier used by the published checkpoint.
-        if self.config.get("format") != "kwm-av-f2lf-v1":
+        # Accept bundles pinned before the public rename.
+        if self.config.get("format") not in {"kwm-av-multireference-v1", "kwm-av-f2lf-v1"}:
             raise ValueError("Expected a multireference inference bundle")
 
     @torch.inference_mode()

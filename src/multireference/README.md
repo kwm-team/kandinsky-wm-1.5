@@ -15,7 +15,7 @@ MAX_JOBS=4 FLASH_ATTENTION_DISABLE_BACKWARD=TRUE FLASH_ATTENTION_DISABLE_SM80=TR
 source .venv/bin/activate
 
 python scripts/weights.py fetch --repo-id kandinskylab/Kandinsky-WM-1.5-AV \
-  --revision 4d0011bb8650201985e51d39b2a1d75240ab37b5 \
+  --revision c08a59a195b45fc2d3dea4c025e7175e78cd54a7 \
   --model multireference --output weights
 ```
 

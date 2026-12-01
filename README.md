@@ -28,7 +28,7 @@ The four checkpoints are stored in one Hugging Face repository. Each has its own
 | [**Base AV**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/31d256c33787729408a534d03b89d79f0254f09a/base-av) | Image-to-video and video continuation with text or timed prompts | [Base AV](src/base_av/README.md) |
 | [**UCPE**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/31d256c33787729408a534d03b89d79f0254f09a/ucpe) | Text, image or video conditioning with a calibrated camera trajectory | [UCPE](src/ucpe/README.md) |
 | [**AR**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/ar) | Autoregressive continuation with a calibrated camera trajectory or live steering | [AR](src/ar/README.md) · [Keyboard demo](src/ar/README.md#drive-with-the-keyboard) |
-| [**Multireference**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/4d0011bb8650201985e51d39b2a1d75240ab37b5/f2lf) | Multireference generation along a calibrated camera path | [Multireference](src/multireference/README.md) |
+| [**Multireference**](https://huggingface.co/kandinskylab/Kandinsky-WM-1.5-AV/tree/c08a59a195b45fc2d3dea4c025e7175e78cd54a7/multireference) | Multireference generation along a calibrated camera path | [Multireference](src/multireference/README.md) |
 
 [Example inputs and coordinate conventions](examples/README.md)
 
@@ -185,7 +185,7 @@ Three camera paths share the same endpoints, captions and seed. The left and rig
 
 ![Multireference camera paths from left to right: straight path, left arc and right arc](examples/multireference/directions/comparison.webp)
 
-[Straight path MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/straight.mp4) · [Left arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/left-3.5m.mp4) · [Right arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/8060bc2656ea72acbc40d64838e05d5b4cd923f5/kandinsky-wm-1.5/av/f2lf/directions/right-3.5m.mp4)
+[Straight path MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/ec6014f8ba40c9c14c0832b78412a6fdee54a464/kandinsky-wm-1.5/av/multireference/directions/straight.mp4) · [Left arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/ec6014f8ba40c9c14c0832b78412a6fdee54a464/kandinsky-wm-1.5/av/multireference/directions/left-3.5m.mp4) · [Right arc MP4](https://huggingface.co/datasets/sashakunitsyn/static_videos/resolve/ec6014f8ba40c9c14c0832b78412a6fdee54a464/kandinsky-wm-1.5/av/multireference/directions/right-3.5m.mp4)
 
 ## PAI-Bench-G results
 

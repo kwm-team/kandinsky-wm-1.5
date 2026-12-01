@@ -29,7 +29,7 @@ def read_manifest(root: Path) -> Bundle:
     model = document.get("model")
     if model == "piflow":
         model = "ar"
-    # Published manifests retain their original serialized model identifier.
+    # Older pinned manifests use the original serialized model identifier.
     if model == "f2lf":
         model = "multireference"
     if model not in MODELS:
